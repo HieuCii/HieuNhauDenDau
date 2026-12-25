@@ -1,0 +1,542 @@
+import { useEffect, useMemo, useState } from 'react'
+import confetti from 'canvas-confetti'
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  HelpCircle,
+  Lightbulb,
+  Mic,
+  MicOff,
+  Sparkles,
+  Trophy,
+  Volume2,
+  VolumeX,
+  XCircle,
+} from 'lucide-react'
+import { CATEGORY_META } from '../data/questions'
+import type { GameSettings, Player, Question, RoundRecord } from '../types/game'
+import { AvatarBadge } from './AvatarBadge'
+import {
+  playClueRevealSound,
+  playCorrectSound,
+  playTapSound,
+  playWrongSound,
+  speakVietnamese,
+  stopSpeaking,
+} from '../utils/audio'
+
+interface HostGuessScreenProps {
+  players: Player[]
+  questions: Question[]
+  roundOrder: string[]
+  currentRoundIdx: number
+  teamScore: number
+  solvedPlayerIds: string[]
+  settings: GameSettings
+  onToggleSetting: (key: 'autoSpeak' | 'soundEnabled') => void
+  onRoundComplete: (record: RoundRecord) => void
+}
+
+function getPotentialPoints(cluesRevealed: number, totalClues: number): number {
+  if (cluesRevealed <= 1) return 300
+  const step = Math.round(250 / Math.max(1, totalClues - 1))
+  return Math.max(50, 300 - (cluesRevealed - 1) * step)
+}
+
+export function HostGuessScreen({
+  players,
+  questions,
+  roundOrder,
+  currentRoundIdx,
+  teamScore,
+  solvedPlayerIds,
+  settings,
+  onToggleSetting,
+  onRoundComplete,
+}: HostGuessScreenProps) {
+  const targetId = roundOrder[currentRoundIdx]
+  const targetPlayer = useMemo(
+    () => players.find((p) => p.id === targetId)!,
+    [players, targetId]
+  )
+
+  const [revealedCount, setRevealedCount] = useState(1)
+  const [eliminatedIds, setEliminatedIds] = useState<string[]>([])
+  const [pendingCandidateId, setPendingCandidateId] = useState<string | null>(null)
+  const [wrongFeedback, setWrongFeedback] = useState<string | null>(null)
+  const [shakeId, setShakeId] = useState<string | null>(null)
+  const [roundOutcome, setRoundOutcome] = useState<'playing' | 'won' | 'gave-up'>('playing')
+  const [earnedPoints, setEarnedPoints] = useState(0)
+
+  // Reset per-round local state whenever the round changes
+  useEffect(() => {
+    setRevealedCount(1)
+    setEliminatedIds([])
+    setPendingCandidateId(null)
+    setWrongFeedback(null)
+    setShakeId(null)
+    setRoundOutcome('playing')
+    setEarnedPoints(0)
+  }, [currentRoundIdx])
+
+  const clues = useMemo(() => {
+    return questions.map((q) => {
+      const rawAnswer = targetPlayer.answers[q.id] ?? 'Không có câu trả lời'
+      return {
+        question: q,
+        rawAnswer,
+        text: q.clueTemplate(rawAnswer),
+      }
+    })
+  }, [questions, targetPlayer])
+
+  const latestClue = clues[revealedCount - 1]
+  const potentialPoints = getPotentialPoints(revealedCount, clues.length)
+  const allCluesRevealed = revealedCount >= clues.length
+
+  // Auto-speak the latest clue if enabled
+  useEffect(() => {
+    if (roundOutcome === 'playing' && settings.autoSpeak && latestClue) {
+      speakVietnamese(`Gợi ý số ${revealedCount}. ${latestClue.text}`)
+    }
+    return () => {
+      stopSpeaking()
+    }
+  }, [revealedCount, currentRoundIdx, roundOutcome, settings.autoSpeak, latestClue])
+
+  const handleOpenNextClue = () => {
+    if (allCluesRevealed || roundOutcome !== 'playing') return
+    playClueRevealSound(settings.soundEnabled)
+    setWrongFeedback(null)
+    setPendingCandidateId(null)
+    setRevealedCount((c) => Math.min(clues.length, c + 1))
+  }
+
+  const handleSpeakLatest = () => {
+    if (!latestClue) return
+    speakVietnamese(`Gợi ý số ${revealedCount}. ${latestClue.text}`)
+  }
+
+  const handleConfirmGuess = () => {
+    if (!pendingCandidateId || roundOutcome !== 'playing') return
+    stopSpeaking()
+
+    if (pendingCandidateId === targetPlayer.id) {
+      // Correct guess!
+      const penalty = eliminatedIds.length * 40
+      const finalPoints = Math.max(30, potentialPoints - penalty)
+      setEarnedPoints(finalPoints)
+      setRoundOutcome('won')
+      setPendingCandidateId(null)
+      setWrongFeedback(null)
+      playCorrectSound(settings.soundEnabled)
+
+      confetti({
+        particleCount: 90,
+        spread: 70,
+        origin: { y: 0.65 },
+        colors: ['#2563EB', '#7C3AED', '#F59E0B', '#10B981'],
+      })
+    } else {
+      // Wrong guess!
+      const guessedPlayer = players.find((p) => p.id === pendingCandidateId)
+      playWrongSound(settings.soundEnabled)
+      setEliminatedIds((prev) => [...prev, pendingCandidateId])
+      setShakeId(pendingCandidateId)
+      setPendingCandidateId(null)
+      setWrongFeedback(
+        `Không phải ${guessedPlayer?.name ?? 'người này'}! (-40đ thưởng vòng này). ${
+          allCluesRevealed
+            ? 'Hãy thử đoán người khác nhé!'
+            : 'Mở thêm gợi ý hoặc tiếp tục suy đoán!'
+        }`
+      )
+      setTimeout(() => setShakeId(null), 400)
+    }
+  }
+
+  const handleGiveUp = () => {
+    stopSpeaking()
+    playWrongSound(settings.soundEnabled)
+    setEarnedPoints(0)
+    setPendingCandidateId(null)
+    setWrongFeedback(null)
+    setRoundOutcome('gave-up')
+  }
+
+  const handleNextRound = () => {
+    stopSpeaking()
+    playTapSound(settings.soundEnabled)
+    onRoundComplete({
+      targetPlayerId: targetPlayer.id,
+      cluesUsed: revealedCount,
+      totalClues: clues.length,
+      wrongGuesses: eliminatedIds.length,
+      pointsEarned: earnedPoints,
+      gaveUp: roundOutcome === 'gave-up',
+    })
+  }
+
+  const pendingCandidate = players.find((p) => p.id === pendingCandidateId)
+
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:py-8">
+      {/* Top Host Bar */}
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-blue-700 bg-blue-600 px-3.5 py-1.5 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#1d4ed8]">
+            <Sparkles className="h-4 w-4 text-amber-300" />
+            <span>
+              Vòng {currentRoundIdx + 1} / {roundOrder.length}
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-amber-400 bg-amber-100 px-3.5 py-1.5 font-display text-sm font-bold text-amber-950">
+            <Trophy className="h-4 w-4 text-amber-600" />
+            <span>Điểm nhóm: {teamScore + (roundOutcome === 'won' ? earnedPoints : 0)}đ</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onToggleSetting('autoSpeak')}
+            aria-label={settings.autoSpeak ? 'Tắt tự đọc gợi ý' : 'Bật tự đọc gợi ý'}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-2 px-3 text-xs font-bold transition-colors ${
+              settings.autoSpeak
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                : 'border-slate-200 bg-white text-slate-500'
+            }`}
+          >
+            {settings.autoSpeak ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+            <span className="hidden sm:inline">Tự đọc</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onToggleSetting('soundEnabled')}
+            aria-label={settings.soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border-2 px-3 text-xs font-bold transition-colors ${
+              settings.soundEnabled
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                : 'border-slate-200 bg-white text-slate-500'
+            }`}
+          >
+            {settings.soundEnabled ? (
+              <Volume2 className="h-4 w-4" />
+            ) : (
+              <VolumeX className="h-4 w-4" />
+            )}
+            <span className="hidden sm:inline">Âm thanh</span>
+          </button>
+        </div>
+      </header>
+
+      {/* ROUND REVEAL VIEW */}
+      {roundOutcome !== 'playing' ? (
+        <section className="block-card-primary animate-pop-in p-6 sm:p-8">
+          <div className="text-center">
+            <div
+              className={`mb-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-display text-sm font-bold ${
+                roundOutcome === 'won'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-rose-100 text-rose-800'
+              }`}
+            >
+              {roundOutcome === 'won' ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Chính xác! Cả nhóm nhận +{earnedPoints}đ</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="h-4 w-4" />
+                  <span>Lật bài nhân vật bí ẩn</span>
+                </>
+              )}
+            </div>
+
+            <div className="my-4 flex justify-center">
+              <AvatarBadge
+                name={targetPlayer.name}
+                color={targetPlayer.color}
+                icon={targetPlayer.icon}
+                size="xl"
+              />
+            </div>
+
+            <h2 className="font-display text-3xl font-bold text-slate-900 sm:text-4xl">
+              Nhân vật bí ẩn chính là <span className="text-blue-600">{targetPlayer.name}</span>!
+            </h2>
+            <p className="mt-2 text-base text-slate-600">
+              {roundOutcome === 'won'
+                ? `Cả nhóm đã đoán ra sau ${revealedCount}/${clues.length} gợi ý${
+                    eliminatedIds.length > 0 ? ` (${eliminatedIds.length} lần đoán trượt)` : ' — không trượt phát nào!'
+                  }.`
+                : 'Tiếc quá, vòng này cả nhóm chưa đoán ra rồi!'}
+            </p>
+          </div>
+
+          {/* Full Profile Dossier of Target Player */}
+          <div className="mt-7 rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 sm:p-5">
+            <h3 className="mb-3 font-display text-base font-bold text-slate-800">
+              Toàn bộ hồ sơ bí mật của {targetPlayer.name}:
+            </h3>
+            <ul className="grid gap-2.5 sm:grid-cols-2">
+              {clues.map((clue, idx) => {
+                const wasShown = idx < revealedCount
+                return (
+                  <li
+                    key={clue.question.id}
+                    className={`rounded-xl border-2 p-3 text-sm ${
+                      wasShown
+                        ? 'border-blue-200 bg-white text-slate-800'
+                        : 'border-amber-200 bg-amber-50/70 text-slate-800'
+                    }`}
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-2 text-xs font-bold">
+                      <span className="text-slate-500">Gợi ý #{idx + 1}</span>
+                      {!wasShown && (
+                        <span className="rounded-full bg-amber-200 px-2 py-0.5 text-amber-950">
+                          Chưa kịp mở
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-semibold leading-relaxed">{clue.text}</p>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+
+          <div className="mt-7 flex justify-center">
+            <button
+              type="button"
+              onClick={handleNextRound}
+              className="btn-block inline-flex min-h-[54px] items-center gap-2.5 rounded-2xl border-2 border-amber-600 bg-amber-400 px-8 font-display text-lg font-bold text-slate-950 shadow-[0_5px_0_0_#d97706] hover:bg-amber-300"
+            >
+              <span>
+                {currentRoundIdx < roundOrder.length - 1
+                  ? 'Sang nhân vật tiếp theo'
+                  : 'Xem bảng tổng kết nhóm'}
+              </span>
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
+        </section>
+      ) : (
+        /* ACTIVE GUESSING HOST VIEW */
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Left 7 cols: Host Clue Board */}
+          <section className="flex flex-col gap-4 lg:col-span-7">
+            {/* Active Latest Clue Spotlight */}
+            <div className="block-card-primary p-6 sm:p-7">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 font-display text-xs font-bold text-white">
+                    <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
+                    <span>
+                      Gợi ý {revealedCount} / {clues.length}
+                    </span>
+                  </span>
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${
+                      CATEGORY_META[latestClue.question.category].badgeClass
+                    }`}
+                  >
+                    {CATEGORY_META[latestClue.question.category].label}
+                  </span>
+                </div>
+
+                <span className="rounded-full bg-amber-100 px-3 py-1 font-display text-xs font-bold text-amber-900">
+                  Đoán đúng ngay: +{Math.max(30, potentialPoints - eliminatedIds.length * 40)}đ
+                </span>
+              </div>
+
+              <div key={revealedCount} className="animate-pop-in my-3">
+                <p className="font-display text-2xl font-bold leading-snug text-slate-900 sm:text-3xl">
+                  “{latestClue.text}”
+                </p>
+              </div>
+
+              {/* Host Controls */}
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t-2 border-slate-100 pt-4">
+                <button
+                  type="button"
+                  onClick={handleSpeakLatest}
+                  className="btn-block inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:border-blue-400 hover:bg-blue-50"
+                >
+                  <Volume2 className="h-4 w-4 text-blue-600" />
+                  <span>Đọc to gợi ý</span>
+                </button>
+
+                {!allCluesRevealed ? (
+                  <button
+                    type="button"
+                    onClick={handleOpenNextClue}
+                    className="btn-block inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-violet-700 bg-violet-600 px-4 font-display text-sm font-bold text-white shadow-[0_4px_0_0_#5b21b6] hover:bg-violet-700"
+                  >
+                    <Lightbulb className="h-4 w-4 text-amber-300" />
+                    <span>
+                      Mở gợi ý tiếp theo ({clues.length - revealedCount} gợi ý còn lại)
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleGiveUp}
+                    className="btn-block inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 text-sm font-bold text-rose-700 hover:bg-rose-100"
+                  >
+                    <Eye className="h-4 w-4" />
+                    <span>Bỏ cuộc & Lật bài</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Previous Clues History */}
+            {revealedCount > 1 && (
+              <div className="block-card p-4 sm:p-5">
+                <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+                  Các gợi ý đã mở trước đó
+                </h3>
+                <ul className="space-y-2">
+                  {clues.slice(0, revealedCount - 1).map((clue, idx) => (
+                    <li
+                      key={clue.question.id}
+                      className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700"
+                    >
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 font-display text-xs font-bold text-blue-700">
+                        {idx + 1}
+                      </span>
+                      <span>{clue.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          {/* Right 5 cols: Who is it? Team Guessing Panel */}
+          <section className="block-card flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+            <div>
+              <div className="mb-4 flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
+                  <HelpCircle className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    Người bí ẩn là ai?
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Cả nhóm bàn tán rồi bấm chọn 1 cái tên bên dưới
+                  </p>
+                </div>
+              </div>
+
+              {wrongFeedback && (
+                <div
+                  role="alert"
+                  className="animate-pop-in mb-4 flex items-start gap-2 rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-800"
+                >
+                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                  <span>{wrongFeedback}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {players.map((player) => {
+                  const isSolvedPreviously = solvedPlayerIds.includes(player.id)
+                  const isEliminated = eliminatedIds.includes(player.id)
+                  const isPending = pendingCandidateId === player.id
+                  const isShaking = shakeId === player.id
+                  const disabled = isSolvedPreviously || isEliminated
+
+                  return (
+                    <button
+                      key={player.id}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        playTapSound(settings.soundEnabled)
+                        setPendingCandidateId(isPending ? null : player.id)
+                      }}
+                      className={`btn-block relative flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition-all ${
+                        isShaking ? 'animate-shake' : ''
+                      } ${
+                        isPending
+                          ? 'border-amber-500 bg-amber-50 shadow-[0_4px_0_0_#d97706]'
+                          : isSolvedPreviously
+                            ? 'cursor-not-allowed border-emerald-200 bg-emerald-50/50 opacity-65'
+                            : isEliminated
+                              ? 'cursor-not-allowed border-rose-200 bg-rose-50/60 opacity-55'
+                              : 'border-slate-200 bg-slate-50/70 hover:border-blue-400 hover:bg-white'
+                      }`}
+                    >
+                      <AvatarBadge
+                        name={player.name}
+                        color={player.color}
+                        icon={player.icon}
+                        size="md"
+                        dimmed={disabled}
+                      />
+                      <span
+                        className={`w-full truncate text-sm font-bold ${
+                          isEliminated ? 'text-slate-400 line-through' : 'text-slate-900'
+                        }`}
+                      >
+                        {player.name}
+                      </span>
+
+                      {isSolvedPreviously && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                          Đã lộ diện
+                        </span>
+                      )}
+                      {isEliminated && (
+                        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700">
+                          Không phải
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Confirmation Bar */}
+            <div className="mt-5 border-t-2 border-slate-100 pt-4">
+              {pendingCandidate ? (
+                <div className="animate-pop-in rounded-2xl border-2 border-amber-400 bg-amber-50 p-3.5">
+                  <p className="mb-3 text-center text-sm font-bold text-slate-900">
+                    Cả nhóm chốt chọn <span className="text-blue-700">{pendingCandidate.name}</span>?
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPendingCandidateId(null)}
+                      className="min-h-[44px] rounded-xl border-2 border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-50"
+                    >
+                      Đợi chút
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleConfirmGuess}
+                      className="btn-block min-h-[44px] rounded-xl border-2 border-blue-700 bg-blue-600 font-display font-bold text-white shadow-[0_4px_0_0_#1d4ed8] hover:bg-blue-700"
+                    >
+                      Chốt luôn!
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-center text-xs font-medium text-slate-500">
+                  Mẹo: Đoán đúng ở gợi ý càng sớm, điểm đồng đội càng cao!
+                </p>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  )
+}
