@@ -76,42 +76,42 @@ export function SummaryScreen({
   const hardestPlayer = players.find((p) => p.id === hardestRecord?.targetPlayerId)
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8">
+    <div className="mx-auto w-full max-w-4xl px-3.5 py-6 sm:px-6 sm:py-8">
       {/* Main Trophy Banner */}
-      <section className="block-card-primary animate-pop-in p-6 text-center sm:p-10">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-amber-500 bg-amber-400 text-slate-950 shadow-[0_4px_0_0_#d97706]">
-          <Trophy className="h-9 w-9" />
+      <section className="block-card-primary animate-pop-in p-5 text-center sm:p-10">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-amber-500 bg-amber-400 text-slate-950 shadow-[0_4px_0_0_#d97706] sm:mb-4 sm:h-16 sm:w-16">
+          <Trophy className="h-8 w-8 sm:h-9 sm:w-9" />
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-4 py-1 font-display text-sm font-bold ${rank.badgeClass}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1 font-display text-xs font-bold sm:px-4 sm:text-sm ${rank.badgeClass}`}
         >
           <Sparkles className="h-4 w-4" />
           <span>{rank.title}</span>
         </span>
 
-        <h1 className="mt-4 font-display text-5xl font-bold text-slate-900 sm:text-6xl">
-          {totalScore} <span className="text-2xl text-blue-600 sm:text-3xl">điểm</span>
+        <h1 className="mt-3 font-display text-4xl font-bold text-slate-900 sm:mt-4 sm:text-6xl">
+          {totalScore} <span className="text-xl text-blue-600 sm:text-3xl">điểm</span>
         </h1>
-        <p className="mx-auto mt-2 max-w-lg text-base text-slate-600">{rank.subtitle}</p>
+        <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600 sm:text-base">{rank.subtitle}</p>
 
         {/* Quick Stats */}
-        <div className="mx-auto mt-6 grid max-w-xl grid-cols-3 gap-3">
-          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3">
-            <p className="font-display text-2xl font-bold text-blue-600">
+        <div className="mx-auto mt-5 grid max-w-xl grid-cols-3 gap-2 sm:mt-6 sm:gap-3">
+          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-2.5 sm:p-3">
+            <p className="font-display text-xl font-bold text-blue-600 sm:text-2xl">
               {solvedCount}/{records.length}
             </p>
-            <p className="text-xs font-bold text-slate-500">Đoán đúng</p>
+            <p className="text-[11px] font-bold text-slate-500 sm:text-xs">Đoán đúng</p>
           </div>
-          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3">
-            <p className="font-display text-2xl font-bold text-violet-600">{avgClues}</p>
-            <p className="text-xs font-bold text-slate-500">Gợi ý TB / vòng</p>
+          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-2.5 sm:p-3">
+            <p className="font-display text-xl font-bold text-violet-600 sm:text-2xl">{avgClues}</p>
+            <p className="text-[11px] font-bold text-slate-500 sm:text-xs">Gợi ý TB</p>
           </div>
-          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3">
-            <p className="font-display text-2xl font-bold text-amber-600">
+          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-2.5 sm:p-3">
+            <p className="font-display text-xl font-bold text-amber-600 sm:text-2xl">
               {records.reduce((s, r) => s + r.wrongGuesses, 0)}
             </p>
-            <p className="text-xs font-bold text-slate-500">Lần đoán trượt</p>
+            <p className="text-[11px] font-bold text-slate-500 sm:text-xs">Đoán trượt</p>
           </div>
         </div>
 
@@ -165,11 +165,11 @@ export function SummaryScreen({
         )}
 
         {/* Action Buttons */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-6 flex flex-col items-stretch justify-center gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
           <button
             type="button"
             onClick={onPlayAgainSameGroup}
-            className="btn-block inline-flex min-h-[52px] items-center gap-2 rounded-2xl border-2 border-amber-600 bg-amber-400 px-6 font-display text-base font-bold text-slate-950 shadow-[0_5px_0_0_#d97706] hover:bg-amber-300"
+            className="btn-block inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-amber-600 bg-amber-400 px-6 font-display text-base font-bold text-slate-950 shadow-[0_5px_0_0_#d97706] hover:bg-amber-300"
           >
             <RotateCcw className="h-5 w-5" />
             <span>Chơi ván mới (cùng nhóm này)</span>
@@ -178,7 +178,7 @@ export function SummaryScreen({
           <button
             type="button"
             onClick={onNewGroup}
-            className="btn-block inline-flex min-h-[52px] items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-6 font-display text-base font-bold text-slate-800 shadow-[0_4px_0_0_#cbd5e1] hover:bg-slate-50"
+            className="btn-block inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-6 font-display text-base font-bold text-slate-800 shadow-[0_4px_0_0_#cbd5e1] hover:bg-slate-50"
           >
             <Users className="h-5 w-5" />
             <span>Đổi nhóm / Tùy chỉnh lại</span>

@@ -103,25 +103,25 @@ export function SetupScreen({
   const canStart = players.length >= 2
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:py-10">
+    <div className="mx-auto w-full max-w-5xl px-3.5 py-5 sm:px-6 sm:py-8 lg:py-10 xl:max-w-6xl">
       {/* Header Hero */}
-      <header className="mb-8 text-center">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border-2 border-blue-200 bg-white px-4 py-1.5 text-sm font-bold text-blue-700 shadow-xs">
-          <Sparkles className="h-4 w-4 text-amber-500" />
-          <span>Chơi chuyền tay trên 1 máy • Chế độ Đồng đội</span>
+      <header className="mb-6 text-center sm:mb-8">
+        <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border-2 border-blue-200 bg-white px-3 py-1 text-xs font-bold text-blue-700 shadow-xs sm:mb-3 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
+          <span>Chơi chuyền tay trên 1 máy • Đồng đội</span>
         </div>
-        <h1 className="font-display text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
           Hiểu Nhau <span className="text-blue-600">Đến Đâu?</span>
         </h1>
-        <p className="mx-auto mt-3 max-w-xl text-base text-slate-600 sm:text-lg">
+        <p className="mx-auto mt-2.5 max-w-xl text-sm text-slate-600 sm:mt-3 sm:text-base lg:text-lg">
           Lần lượt từng người trả lời bí mật về bản thân, sau đó máy sẽ làm Host tung dần gợi ý để
           cả nhóm suy đoán nhân vật bí ẩn!
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
         {/* Left: Players List */}
-        <section className="block-card p-5 sm:p-6 lg:col-span-7">
+        <section className="block-card p-4 sm:p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
@@ -157,13 +157,13 @@ export function SetupScreen({
               }}
               placeholder="Nhập tên hoặc biệt danh..."
               maxLength={24}
-              className="min-h-[48px] flex-1 rounded-xl border-2 border-slate-300 bg-slate-50 px-4 text-base font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
+              className="min-h-[46px] min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-[48px] sm:px-4 sm:text-base"
             />
             <button
               type="submit"
-              className="btn-block inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border-2 border-blue-700 bg-blue-600 px-4 font-bold text-white shadow-[0_4px_0_0_#1d4ed8] hover:bg-blue-700"
+              className="btn-block inline-flex min-h-[46px] shrink-0 items-center gap-1 rounded-xl border-2 border-blue-700 bg-blue-600 px-3.5 text-sm font-bold text-white shadow-[0_4px_0_0_#1d4ed8] hover:bg-blue-700 sm:min-h-[48px] sm:gap-1.5 sm:px-4 sm:text-base"
             >
-              <Plus className="h-5 w-5" />
+              <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
               <span>Thêm</span>
             </button>
           </form>
@@ -222,7 +222,7 @@ export function SetupScreen({
         </section>
 
         {/* Right: Game Settings */}
-        <section className="block-card flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+        <section className="block-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-white">
@@ -254,7 +254,7 @@ export function SetupScreen({
                         playTapSound(settings.soundEnabled)
                         onChangeSettings({ ...settings, difficulty: mode })
                       }}
-                      className={`min-h-[44px] rounded-xl border-2 px-2 py-2 font-display text-sm font-bold transition-all ${
+                      className={`min-h-[42px] rounded-xl border-2 px-1.5 py-2 font-display text-xs font-bold transition-all sm:min-h-[44px] sm:px-2 sm:text-sm ${
                         active
                           ? mode === 'mindbend'
                             ? 'border-rose-600 bg-rose-600 text-white shadow-[0_3px_0_0_#be123c]'
@@ -290,7 +290,7 @@ export function SetupScreen({
                         playTapSound(settings.soundEnabled)
                         onChangeSettings({ ...settings, questionsPerPlayer: num })
                       }}
-                      className={`min-h-[44px] rounded-xl border-2 font-display text-sm font-bold transition-all ${
+                      className={`min-h-[42px] rounded-xl border-2 font-display text-xs font-bold transition-all sm:min-h-[44px] sm:text-sm ${
                         active
                           ? 'border-blue-600 bg-blue-600 text-white shadow-[0_3px_0_0_#1d4ed8]'
                           : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300'
@@ -349,14 +349,14 @@ export function SetupScreen({
                 onClick={() =>
                   onChangeSettings({ ...settings, autoSpeak: !settings.autoSpeak })
                 }
-                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-xs font-bold transition-colors ${
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 py-2 text-xs font-bold transition-colors sm:gap-2 sm:px-3 ${
                   settings.autoSpeak
                     ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
                     : 'border-slate-200 bg-slate-50 text-slate-500'
                 }`}
               >
-                {settings.autoSpeak ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
-                <span>Tự đọc gợi ý</span>
+                {settings.autoSpeak ? <Mic className="h-4 w-4 shrink-0" /> : <MicOff className="h-4 w-4 shrink-0" />}
+                <span className="truncate">Tự đọc gợi ý</span>
               </button>
 
               <button
@@ -364,18 +364,18 @@ export function SetupScreen({
                 onClick={() =>
                   onChangeSettings({ ...settings, soundEnabled: !settings.soundEnabled })
                 }
-                className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-xs font-bold transition-colors ${
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 px-2.5 py-2 text-xs font-bold transition-colors sm:gap-2 sm:px-3 ${
                   settings.soundEnabled
                     ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
                     : 'border-slate-200 bg-slate-50 text-slate-500'
                 }`}
               >
                 {settings.soundEnabled ? (
-                  <Volume2 className="h-4 w-4" />
+                  <Volume2 className="h-4 w-4 shrink-0" />
                 ) : (
-                  <VolumeX className="h-4 w-4" />
+                  <VolumeX className="h-4 w-4 shrink-0" />
                 )}
-                <span>Hiệu ứng âm thanh</span>
+                <span className="truncate">Âm thanh</span>
               </button>
             </div>
           </div>

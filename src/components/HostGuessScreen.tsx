@@ -181,19 +181,19 @@ export function HostGuessScreen({
   const pendingCandidate = players.find((p) => p.id === pendingCandidateId)
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:py-8">
+    <div className="mx-auto w-full max-w-6xl px-3.5 py-4 sm:px-6 sm:py-7 xl:max-w-7xl">
       {/* Top Host Bar */}
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-blue-700 bg-blue-600 px-3.5 py-1.5 font-display text-sm font-bold text-white shadow-[0_3px_0_0_#1d4ed8]">
-            <Sparkles className="h-4 w-4 text-amber-300" />
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-blue-700 bg-blue-600 px-3 py-1 font-display text-xs font-bold text-white shadow-[0_3px_0_0_#1d4ed8] sm:px-3.5 sm:py-1.5 sm:text-sm">
+            <Sparkles className="h-3.5 w-3.5 text-amber-300 sm:h-4 sm:w-4" />
             <span>
               Vòng {currentRoundIdx + 1} / {roundOrder.length}
             </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-amber-400 bg-amber-100 px-3.5 py-1.5 font-display text-sm font-bold text-amber-950">
-            <Trophy className="h-4 w-4 text-amber-600" />
-            <span>Điểm nhóm: {teamScore + (roundOutcome === 'won' ? earnedPoints : 0)}đ</span>
+          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-amber-400 bg-amber-100 px-3 py-1 font-display text-xs font-bold text-amber-950 sm:px-3.5 sm:py-1.5 sm:text-sm">
+            <Trophy className="h-3.5 w-3.5 text-amber-600 sm:h-4 sm:w-4" />
+            <span>Điểm: {teamScore + (roundOutcome === 'won' ? earnedPoints : 0)}đ</span>
           </span>
         </div>
 
@@ -282,7 +282,7 @@ export function HostGuessScreen({
             <h3 className="mb-3 font-display text-base font-bold text-slate-800">
               Toàn bộ hồ sơ bí mật của {targetPlayer.name}:
             </h3>
-            <ul className="grid gap-2.5 sm:grid-cols-2">
+            <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {clues.map((clue, idx) => {
                 const wasShown = idx < revealedCount
                 return (
@@ -313,7 +313,7 @@ export function HostGuessScreen({
             <button
               type="button"
               onClick={handleNextRound}
-              className="btn-block inline-flex min-h-[54px] items-center gap-2.5 rounded-2xl border-2 border-amber-600 bg-amber-400 px-8 font-display text-lg font-bold text-slate-950 shadow-[0_5px_0_0_#d97706] hover:bg-amber-300"
+              className="btn-block inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-amber-600 bg-amber-400 px-6 font-display text-base font-bold text-slate-950 shadow-[0_5px_0_0_#d97706] hover:bg-amber-300 sm:w-auto sm:min-h-[54px] sm:px-8 sm:text-lg"
             >
               <span>
                 {currentRoundIdx < roundOrder.length - 1
@@ -326,14 +326,14 @@ export function HostGuessScreen({
         </section>
       ) : (
         /* ACTIVE GUESSING HOST VIEW */
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
           {/* Left 7 cols: Host Clue Board */}
           <section className="flex flex-col gap-4 lg:col-span-7">
             {/* Active Latest Clue Spotlight */}
-            <div className="block-card-primary p-6 sm:p-7">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 font-display text-xs font-bold text-white">
+            <div className="block-card-primary p-4 sm:p-6 lg:p-8">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 font-display text-xs font-bold text-white sm:gap-1.5 sm:px-3">
                     <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
                     <span>
                       Gợi ý {revealedCount} / {clues.length}
@@ -348,23 +348,23 @@ export function HostGuessScreen({
                   </span>
                 </div>
 
-                <span className="rounded-full bg-amber-100 px-3 py-1 font-display text-xs font-bold text-amber-900">
-                  Đoán đúng ngay: +{Math.max(30, potentialPoints - eliminatedIds.length * 40)}đ
+                <span className="rounded-full bg-amber-100 px-2.5 py-1 font-display text-xs font-bold text-amber-900 sm:px-3">
+                  Đúng ngay: +{Math.max(30, potentialPoints - eliminatedIds.length * 40)}đ
                 </span>
               </div>
 
-              <div key={revealedCount} className="animate-pop-in my-3">
-                <p className="font-display text-2xl font-bold leading-snug text-slate-900 sm:text-3xl">
+              <div key={revealedCount} className="animate-pop-in my-3 sm:my-4">
+                <p className="font-display text-xl font-bold leading-snug text-slate-900 sm:text-2xl lg:text-3xl xl:text-4xl">
                   “{latestClue.text}”
                 </p>
               </div>
 
               {/* Host Controls */}
-              <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t-2 border-slate-100 pt-4">
+              <div className="mt-5 flex flex-col gap-2.5 border-t-2 border-slate-100 pt-4 sm:mt-6 sm:flex-row sm:items-center">
                 <button
                   type="button"
                   onClick={handleSpeakLatest}
-                  className="btn-block inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:border-blue-400 hover:bg-blue-50"
+                  className="btn-block inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:border-blue-400 hover:bg-blue-50 sm:justify-start"
                 >
                   <Volume2 className="h-4 w-4 text-blue-600" />
                   <span>Đọc to gợi ý</span>
@@ -374,20 +374,20 @@ export function HostGuessScreen({
                   <button
                     type="button"
                     onClick={handleOpenNextClue}
-                    className="btn-block inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-violet-700 bg-violet-600 px-4 font-display text-sm font-bold text-white shadow-[0_4px_0_0_#5b21b6] hover:bg-violet-700"
+                    className="btn-block inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-violet-700 bg-violet-600 px-4 font-display text-sm font-bold text-white shadow-[0_4px_0_0_#5b21b6] hover:bg-violet-700"
                   >
-                    <Lightbulb className="h-4 w-4 text-amber-300" />
+                    <Lightbulb className="h-4 w-4 shrink-0 text-amber-300" />
                     <span>
-                      Mở gợi ý tiếp theo ({clues.length - revealedCount} gợi ý còn lại)
+                      Mở gợi ý tiếp ({clues.length - revealedCount} còn lại)
                     </span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={handleGiveUp}
-                    className="btn-block inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 text-sm font-bold text-rose-700 hover:bg-rose-100"
+                    className="btn-block inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 text-sm font-bold text-rose-700 hover:bg-rose-100"
                   >
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-4 w-4 shrink-0" />
                     <span>Bỏ cuộc & Lật bài</span>
                   </button>
                 )}
@@ -418,7 +418,7 @@ export function HostGuessScreen({
           </section>
 
           {/* Right 5 cols: Who is it? Team Guessing Panel */}
-          <section className="block-card flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
+          <section className="block-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-5">
             <div>
               <div className="mb-4 flex items-center gap-2.5">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
@@ -444,7 +444,7 @@ export function HostGuessScreen({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
                 {players.map((player) => {
                   const isSolvedPreviously = solvedPlayerIds.includes(player.id)
                   const isEliminated = eliminatedIds.includes(player.id)
