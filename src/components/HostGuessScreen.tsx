@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import confetti from 'canvas-confetti'
 import {
   ArrowRight,
+  BarChart3,
   CheckCircle2,
   Eye,
   HelpCircle,
@@ -17,6 +18,7 @@ import {
 import { CATEGORY_META } from '../data/questions'
 import type { GameSettings, Player, Question, RoundRecord } from '../types/game'
 import { AvatarBadge } from './AvatarBadge'
+import { buildSmartCluesForTarget, computeGroupTwinInsight } from '../utils/smartClues'
 import {
   playClueRevealSound,
   playCorrectSound,
@@ -80,16 +82,15 @@ export function HostGuessScreen({
     setEarnedPoints(0)
   }, [currentRoundIdx])
 
-  const clues = useMemo(() => {
-    return questions.map((q) => {
-      const rawAnswer = targetPlayer.answers[q.id] ?? 'Không có câu trả lời'
-      return {
-        question: q,
-        rawAnswer,
-        text: q.clueTemplate(rawAnswer),
-      }
-    })
-  }, [questions, targetPlayer])
+  const clues = useMemo(
+    () => buildSmartCluesForTarget(targetPlayer, players, questions),
+    [targetPlayer, players, questions]
+  )
+
+  const twinInsight = useMemo(
+    () => computeGroupTwinInsight(targetPlayer, players, questions),
+    [targetPlayer, players, questions]
+  )
 
   const latestClue = clues[revealedCount - 1]
   const potentialPoints = getPotentialPoints(revealedCount, clues.length)
@@ -98,7 +99,8 @@ export function HostGuessScreen({
   // Auto-speak the latest clue if enabled
   useEffect(() => {
     if (roundOutcome === 'playing' && settings.autoSpeak && latestClue) {
-      speakVietnamese(`Gợi ý số ${revealedCount}. ${latestClue.text}`)
+      const insightVoice = latestClue.insight ? ` ${latestClue.insight.badge}.` : ''
+      speakVietnamese(`Gợi ý số ${revealedCount}. ${latestClue.text}${insightVoice}`)
     }
     return () => {
       stopSpeaking()
@@ -115,7 +117,8 @@ export function HostGuessScreen({
 
   const handleSpeakLatest = () => {
     if (!latestClue) return
-    speakVietnamese(`Gợi ý số ${revealedCount}. ${latestClue.text}`)
+    const insightVoice = latestClue.insight ? ` ${latestClue.insight.badge}.` : ''
+    speakVietnamese(`Gợi ý số ${revealedCount}. ${latestClue.text}${insightVoice}`)
   }
 
   const handleConfirmGuess = () => {
@@ -341,10 +344,14 @@ export function HostGuessScreen({
                   </span>
                   <span
                     className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${
-                      CATEGORY_META[latestClue.question.category].badgeClass
+                      latestClue.question.isCustom
+                        ? 'border-amber-300 bg-amber-100 text-amber-900'
+                        : CATEGORY_META[latestClue.question.category].badgeClass
                     }`}
                   >
-                    {CATEGORY_META[latestClue.question.category].label}
+                    {latestClue.question.isCustom
+                      ? 'Câu hỏi nội bộ'
+                      : CATEGORY_META[latestClue.question.category].label}
                   </span>
                 </div>
 
@@ -357,6 +364,29 @@ export function HostGuessScreen({
                 <p className="font-display text-xl font-bold leading-snug text-slate-900 sm:text-2xl lg:text-3xl xl:text-4xl">
                   “{latestClue.text}”
                 </p>
+
+                {latestClue.insight && (
+                  <div
+                    className={`mt-4 flex items-start gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-xs sm:text-sm ${
+                      latestClue.insight.tone === 'amber'
+                        ? 'border-amber-300 bg-amber-50 text-amber-950'
+                        : latestClue.insight.tone === 'violet'
+                          ? 'border-violet-200 bg-violet-50 text-violet-950'
+                          : latestClue.insight.tone === 'emerald'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
+                            : 'border-blue-200 bg-blue-50 text-blue-950'
+                    }`}
+                  >
+                    <BarChart3 className="mt-0.5 h-4 w-4 shrink-0" />
+                    <div>
+                      <span className="font-display font-bold">
+                        So sánh cả nhóm: {latestClue.insight.badge}
+                      </span>
+                      <span className="mx-1.5 opacity-40">•</span>
+                      <span className="font-medium opacity-90">{latestClue.insight.detail}</span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Host Controls */}
@@ -394,6 +424,21 @@ export function HostGuessScreen({
               </div>
             </div>
 
+            {/* Group Twin Comparison Bonus Card (unlocks from clue 2+) */}
+            {twinInsight && revealedCount >= 2 && (
+              <div className="animate-pop-in flex items-start gap-3 rounded-2xl border-2 border-violet-300 bg-gradient-to-r from-violet-50 to-blue-50 p-4 shadow-xs">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white">
+                  <BarChart3 className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-display text-xs font-bold uppercase tracking-wide text-violet-700">
+                    Gợi ý phân tích tổng hợp • {twinInsight.badge}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-slate-800">{twinInsight.text}</p>
+                </div>
+              </div>
+            )}
+
             {/* Previous Clues History */}
             {revealedCount > 1 && (
               <div className="block-card p-4 sm:p-5">
@@ -409,7 +454,14 @@ export function HostGuessScreen({
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 font-display text-xs font-bold text-blue-700">
                         {idx + 1}
                       </span>
-                      <span>{clue.text}</span>
+                      <div className="min-w-0 flex-1">
+                        <span>{clue.text}</span>
+                        {clue.insight && (
+                          <span className="ml-2 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                            {clue.insight.badge}
+                          </span>
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ul>

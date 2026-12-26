@@ -1,6 +1,6 @@
 export type QuestionCategory = 'personality' | 'hobbies' | 'habits' | 'fun'
 
-export type QuestionType = 'choice' | 'scale' | 'text'
+export type QuestionType = 'choice' | 'scale' | 'text' | 'multi' | 'member' | 'fill'
 
 export type ClueTier = 1 | 2 | 3
 
@@ -16,9 +16,29 @@ export interface Question {
   difficulty: QuestionDifficulty
   prompt: string
   options?: string[]
+  /** For 'multi' questions: exact or min/max number of picks */
+  minSelect?: number
+  maxSelect?: number
+  /** For 'scale' questions */
   scaleLabels?: [string, string]
+  /** For 'text' or 'fill' questions */
   placeholder?: string
+  /** For 'fill' questions: sentence parts around the blank */
+  fillPrefix?: string
+  fillSuffix?: string
+  /** Short label used in smart group comparative clues */
+  shortTopic?: string
+  /** True if created by the user's friend group */
+  isCustom?: boolean
   clueTemplate: (answer: string) => string
+}
+
+export interface CustomQuestionData {
+  id: string
+  type: 'text' | 'choice' | 'scale' | 'member'
+  prompt: string
+  options?: string[]
+  scaleLabels?: [string, string]
 }
 
 export type AvatarIconId =
@@ -47,6 +67,7 @@ export interface GameSettings {
   categories: QuestionCategory[]
   questionsPerPlayer: number
   difficulty: DifficultyMode
+  includeCustomQuestions: boolean
   autoSpeak: boolean
   soundEnabled: boolean
 }

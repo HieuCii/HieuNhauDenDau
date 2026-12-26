@@ -1,42 +1,74 @@
 import { useState } from 'react'
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
+  MessageSquarePlus,
+  Mic,
+  MicOff,
   Play,
   Plus,
+  RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Users,
   Volume2,
   VolumeX,
-  Mic,
-  MicOff,
-  SlidersHorizontal,
 } from 'lucide-react'
 import { CATEGORY_META, DIFFICULTY_META, QUESTION_BANK } from '../data/questions'
-import type { DifficultyMode, GameSettings, Player, QuestionCategory } from '../types/game'
+import type {
+  CustomQuestionData,
+  DifficultyMode,
+  GameSettings,
+  Player,
+  QuestionCategory,
+} from '../types/game'
 import { AVATAR_ICONS, AvatarBadge, PLAYER_COLORS } from './AvatarBadge'
 import { playTapSound } from '../utils/audio'
 
 interface SetupScreenProps {
   players: Player[]
   settings: GameSettings
+  customQuestions: CustomQuestionData[]
+  usedQuestionCount: number
   onChangePlayers: (players: Player[]) => void
   onChangeSettings: (settings: GameSettings) => void
+  onChangeCustomQuestions: (items: CustomQuestionData[]) => void
+  onResetUsedHistory: () => void
   onStartGame: () => void
 }
 
 const ALL_CATEGORIES: QuestionCategory[] = ['personality', 'hobbies', 'habits', 'fun']
 const DIFFICULTY_MODES: DifficultyMode[] = ['normal', 'hard', 'mindbend']
 
+const CUSTOM_TYPE_LABELS: Record<CustomQuestionData['type'], string> = {
+  text: 'Điền ngắn',
+  choice: 'Trắc nghiệm',
+  scale: 'Thang 1–5',
+  member: 'Chọn thành viên',
+}
+
 export function SetupScreen({
   players,
   settings,
+  customQuestions,
+  usedQuestionCount,
   onChangePlayers,
   onChangeSettings,
+  onChangeCustomQuestions,
+  onResetUsedHistory,
   onStartGame,
 }: SetupScreenProps) {
   const [nameInput, setNameInput] = useState('')
   const [error, setError] = useState('')
+
+  // Custom question editor state
+  const [showCustomPanel, setShowCustomPanel] = useState(false)
+  const [customType, setCustomType] = useState<CustomQuestionData['type']>('text')
+  const [customPrompt, setCustomPrompt] = useState('')
+  const [customOptionsInput, setCustomOptionsInput] = useState('')
+  const [customError, setCustomError] = useState('')
 
   const handleAddPlayer = () => {
     const trimmed = nameInput.trim()
@@ -92,7 +124,7 @@ export function SetupScreen({
     playTapSound(settings.soundEnabled)
     const exists = settings.categories.includes(cat)
     if (exists && settings.categories.length === 1) {
-      return // keep at least 1 category selected
+      return
     }
     const next = exists
       ? settings.categories.filter((c) => c !== cat)
@@ -100,7 +132,48 @@ export function SetupScreen({
     onChangeSettings({ ...settings, categories: next })
   }
 
+  const handleAddCustomQuestion = () => {
+    const prompt = customPrompt.trim()
+    if (!prompt) {
+      setCustomError('Nhập nội dung câu hỏi trước nhé!')
+      return
+    }
+
+    let parsedOptions: string[] | undefined
+    if (customType === 'choice') {
+      parsedOptions = customOptionsInput
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+      if (parsedOptions.length < 2) {
+        setCustomError('Câu trắc nghiệm cần ít nhất 2 lựa chọn, cách nhau bằng dấu phẩy (,).')
+        return
+      }
+    }
+
+    playTapSound(settings.soundEnabled)
+    const newItem: CustomQuestionData = {
+      id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      type: customType,
+      prompt,
+      options: parsedOptions,
+    }
+    onChangeCustomQuestions([newItem, ...customQuestions])
+    if (!settings.includeCustomQuestions) {
+      onChangeSettings({ ...settings, includeCustomQuestions: true })
+    }
+    setCustomPrompt('')
+    setCustomOptionsInput('')
+    setCustomError('')
+  }
+
+  const handleRemoveCustomQuestion = (id: string) => {
+    playTapSound(settings.soundEnabled)
+    onChangeCustomQuestions(customQuestions.filter((q) => q.id !== id))
+  }
+
   const canStart = players.length >= 2
+  const freshRemaining = Math.max(0, QUESTION_BANK.length - usedQuestionCount)
 
   return (
     <div className="mx-auto w-full max-w-5xl px-3.5 py-5 sm:px-6 sm:py-8 lg:py-10 xl:max-w-6xl">
@@ -114,114 +187,283 @@ export function SetupScreen({
           Hiểu Nhau <span className="text-blue-600">Đến Đâu?</span>
         </h1>
         <p className="mx-auto mt-2.5 max-w-xl text-sm text-slate-600 sm:mt-3 sm:text-base lg:text-lg">
-          Lần lượt từng người trả lời bí mật về bản thân, sau đó máy sẽ làm Host tung dần gợi ý để
-          cả nhóm suy đoán nhân vật bí ẩn!
+          Lần lượt từng người trả lời bí mật về bản thân, sau đó máy sẽ làm Host phân tích & tung
+          dần gợi ý để cả nhóm suy đoán nhân vật bí ẩn!
         </p>
       </header>
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
-        {/* Left: Players List */}
-        <section className="block-card p-4 sm:p-6 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-                <Users className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="font-display text-xl font-bold text-slate-900">
-                  Thành viên nhóm ({players.length}/12)
-                </h2>
-                <p className="text-xs text-slate-500">Bấm vào avatar để đổi màu & biểu tượng</p>
+        {/* Left column: Players + Custom Questions */}
+        <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-7">
+          {/* Players Card */}
+          <section className="block-card p-4 sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+                  <Users className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    Thành viên nhóm ({players.length}/12)
+                  </h2>
+                  <p className="text-xs text-slate-500">Bấm vào avatar để đổi màu & biểu tượng</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Add Player Form */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              handleAddPlayer()
-            }}
-            className="mb-3 flex gap-2"
-          >
-            <label htmlFor="player-name-input" className="sr-only">
-              Tên thành viên
-            </label>
-            <input
-              id="player-name-input"
-              type="text"
-              value={nameInput}
-              onChange={(e) => {
-                setNameInput(e.target.value)
-                if (error) setError('')
+            {/* Add Player Form */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                handleAddPlayer()
               }}
-              placeholder="Nhập tên hoặc biệt danh..."
-              maxLength={24}
-              className="min-h-[46px] min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-[48px] sm:px-4 sm:text-base"
-            />
-            <button
-              type="submit"
-              className="btn-block inline-flex min-h-[46px] shrink-0 items-center gap-1 rounded-xl border-2 border-blue-700 bg-blue-600 px-3.5 text-sm font-bold text-white shadow-[0_4px_0_0_#1d4ed8] hover:bg-blue-700 sm:min-h-[48px] sm:gap-1.5 sm:px-4 sm:text-base"
+              className="mb-3 flex gap-2"
             >
-              <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span>Thêm</span>
-            </button>
-          </form>
+              <label htmlFor="player-name-input" className="sr-only">
+                Tên thành viên
+              </label>
+              <input
+                id="player-name-input"
+                type="text"
+                value={nameInput}
+                onChange={(e) => {
+                  setNameInput(e.target.value)
+                  if (error) setError('')
+                }}
+                placeholder="Nhập tên hoặc biệt danh..."
+                maxLength={24}
+                className="min-h-[46px] min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-[48px] sm:px-4 sm:text-base"
+              />
+              <button
+                type="submit"
+                className="btn-block inline-flex min-h-[46px] shrink-0 items-center gap-1 rounded-xl border-2 border-blue-700 bg-blue-600 px-3.5 text-sm font-bold text-white shadow-[0_4px_0_0_#1d4ed8] hover:bg-blue-700 sm:min-h-[48px] sm:gap-1.5 sm:px-4 sm:text-base"
+              >
+                <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span>Thêm</span>
+              </button>
+            </form>
 
-          {error && (
-            <p role="alert" className="mb-3 text-sm font-semibold text-red-600">
-              {error}
-            </p>
-          )}
+            {error && (
+              <p role="alert" className="mb-3 text-sm font-semibold text-red-600">
+                {error}
+              </p>
+            )}
 
-          {/* Players Grid */}
-          {players.length === 0 ? (
-            <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-slate-500">
-              <p className="font-medium">Chưa có thành viên nào.</p>
-              <p className="mt-1 text-sm">Thêm ít nhất 2 người (vui nhất từ 3–8 người) để bắt đầu!</p>
-            </div>
-          ) : (
-            <ul className="grid gap-2.5 sm:grid-cols-2">
-              {players.map((player, index) => (
-                <li
-                  key={player.id}
-                  className="animate-pop-in flex items-center justify-between gap-2 rounded-xl border-2 border-slate-200 bg-slate-50/80 p-2.5 transition-colors hover:border-blue-300 hover:bg-white"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
+            {/* Players Grid */}
+            {players.length === 0 ? (
+              <div className="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-7 text-center text-slate-500">
+                <p className="font-medium">Chưa có thành viên nào.</p>
+                <p className="mt-1 text-sm">
+                  Thêm ít nhất 2 người (từ 3 người sẽ mở khóa thêm câu hỏi gắn tên thành viên & phân
+                  tích so sánh nhóm!).
+                </p>
+              </div>
+            ) : (
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {players.map((player, index) => (
+                  <li
+                    key={player.id}
+                    className="animate-pop-in flex items-center justify-between gap-2 rounded-xl border-2 border-slate-200 bg-slate-50/80 p-2.5 transition-colors hover:border-blue-300 hover:bg-white"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleCycleAvatar(player.id)}
+                        title="Đổi màu & biểu tượng"
+                        aria-label={`Đổi biểu tượng của ${player.name}`}
+                        className="rounded-xl transition-transform hover:scale-105"
+                      >
+                        <AvatarBadge
+                          name={player.name}
+                          color={player.color}
+                          icon={player.icon}
+                          size="sm"
+                        />
+                      </button>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-slate-900">{player.name}</p>
+                        <p className="text-xs font-medium text-slate-500">Người #{index + 1}</p>
+                      </div>
+                    </div>
                     <button
                       type="button"
-                      onClick={() => handleCycleAvatar(player.id)}
-                      title="Đổi màu & biểu tượng"
-                      aria-label={`Đổi biểu tượng của ${player.name}`}
-                      className="rounded-xl transition-transform hover:scale-105"
+                      onClick={() => handleRemovePlayer(player.id)}
+                      aria-label={`Xóa ${player.name}`}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
                     >
-                      <AvatarBadge
-                        name={player.name}
-                        color={player.color}
-                        icon={player.icon}
-                        size="sm"
-                      />
+                      <Trash2 className="h-4 w-4" />
                     </button>
-                    <div className="min-w-0">
-                      <p className="truncate font-bold text-slate-900">{player.name}</p>
-                      <p className="text-xs font-medium text-slate-500">Người #{index + 1}</p>
-                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* Custom Group Questions Card */}
+          <section className="block-card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                playTapSound(settings.soundEnabled)
+                setShowCustomPanel((v) => !v)
+              }}
+              className="flex w-full items-center justify-between gap-3 p-4 text-left hover:bg-slate-50/70 sm:p-5"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
+                  <MessageSquarePlus className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
+                    Câu hỏi nội bộ của nhóm ({customQuestions.length})
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Tự soạn câu hỏi riêng của hội bạn — lưu sẵn trên máy cho các lần chơi sau
+                  </p>
+                </div>
+              </div>
+              {showCustomPanel ? (
+                <ChevronUp className="h-5 w-5 shrink-0 text-slate-400" />
+              ) : (
+                <ChevronDown className="h-5 w-5 shrink-0 text-slate-400" />
+              )}
+            </button>
+
+            {showCustomPanel && (
+              <div className="border-t-2 border-slate-100 p-4 sm:p-5">
+                {/* Toggle include custom questions */}
+                {customQuestions.length > 0 && (
+                  <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5">
+                    <span className="text-xs font-bold text-amber-950 sm:text-sm">
+                      Ưu tiên đưa câu nội bộ vào ván chơi
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeSettings({
+                          ...settings,
+                          includeCustomQuestions: !settings.includeCustomQuestions,
+                        })
+                      }
+                      className={`rounded-lg px-3 py-1 text-xs font-bold transition-colors ${
+                        settings.includeCustomQuestions
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      {settings.includeCustomQuestions ? 'Đang bật' : 'Đang tắt'}
+                    </button>
                   </div>
+                )}
+
+                {/* Type selector */}
+                <div className="mb-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {(['text', 'choice', 'scale', 'member'] as CustomQuestionData['type'][]).map(
+                    (t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => {
+                          playTapSound(settings.soundEnabled)
+                          setCustomType(t)
+                          setCustomError('')
+                        }}
+                        className={`min-h-[38px] rounded-lg border-2 px-2 text-xs font-bold transition-colors ${
+                          customType === t
+                            ? 'border-blue-600 bg-blue-600 text-white'
+                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300'
+                        }`}
+                      >
+                        {CUSTOM_TYPE_LABELS[t]}
+                      </button>
+                    )
+                  )}
+                </div>
+
+                {/* Prompt input */}
+                <div className="space-y-2.5">
+                  <input
+                    type="text"
+                    value={customPrompt}
+                    onChange={(e) => {
+                      setCustomPrompt(e.target.value)
+                      if (customError) setCustomError('')
+                    }}
+                    placeholder={
+                      customType === 'member'
+                        ? 'VD: Ai trong nhóm hay quên ví nhất?'
+                        : 'Nhập câu hỏi nội bộ của nhóm...'
+                    }
+                    maxLength={120}
+                    className="min-h-[44px] w-full rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
+                  />
+
+                  {customType === 'choice' && (
+                    <input
+                      type="text"
+                      value={customOptionsInput}
+                      onChange={(e) => {
+                        setCustomOptionsInput(e.target.value)
+                        if (customError) setCustomError('')
+                      }}
+                      placeholder="Các đáp án cách nhau bởi dấu phẩy (VD: Đà Lạt, Vũng Tàu, Phú Quốc)"
+                      className="min-h-[44px] w-full rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none"
+                    />
+                  )}
+
+                  {customError && (
+                    <p role="alert" className="text-xs font-semibold text-red-600">
+                      {customError}
+                    </p>
+                  )}
+
                   <button
                     type="button"
-                    onClick={() => handleRemovePlayer(player.id)}
-                    aria-label={`Xóa ${player.name}`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                    onClick={handleAddCustomQuestion}
+                    className="btn-block inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border-2 border-amber-600 bg-amber-400 px-4 text-sm font-bold text-slate-950 shadow-[0_3px_0_0_#d97706] hover:bg-amber-300"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Plus className="h-4 w-4" />
+                    <span>Lưu câu hỏi nội bộ</span>
                   </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                </div>
 
-        {/* Right: Game Settings */}
+                {/* Saved custom questions list */}
+                {customQuestions.length > 0 && (
+                  <ul className="mt-4 space-y-2">
+                    {customQuestions.map((cq) => (
+                      <li
+                        key={cq.id}
+                        className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm"
+                      >
+                        <div className="min-w-0">
+                          <span className="mb-1 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                            {CUSTOM_TYPE_LABELS[cq.type]}
+                          </span>
+                          <p className="font-semibold text-slate-800">{cq.prompt}</p>
+                          {cq.options && (
+                            <p className="mt-0.5 text-xs text-slate-500">
+                              Lựa chọn: {cq.options.join(' • ')}
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCustomQuestion(cq.id)}
+                          aria-label="Xóa câu hỏi nội bộ"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right column: Game Settings */}
         <section className="block-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center gap-2.5">
@@ -230,17 +472,30 @@ export function SetupScreen({
               </div>
               <div>
                 <h2 className="font-display text-xl font-bold text-slate-900">Tùy chỉnh ván chơi</h2>
-                <p className="text-xs text-slate-500">Chọn chủ đề & số gợi ý mỗi người</p>
+                <p className="text-xs text-slate-500">Chọn độ khó, chủ đề & số gợi ý</p>
               </div>
             </div>
 
             {/* Difficulty Mode */}
             <div className="mb-5">
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
                 <label className="block text-sm font-bold text-slate-700">Độ khó suy đoán</label>
-                <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-800">
-                  Kho {QUESTION_BANK.length} câu hỏi
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                    Chưa chơi: {freshRemaining}/{QUESTION_BANK.length} câu
+                  </span>
+                  {usedQuestionCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={onResetUsedHistory}
+                      title="Đặt lại lịch sử câu đã chơi"
+                      aria-label="Đặt lại lịch sử câu đã chơi"
+                      className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {DIFFICULTY_MODES.map((mode) => {
@@ -355,7 +610,11 @@ export function SetupScreen({
                     : 'border-slate-200 bg-slate-50 text-slate-500'
                 }`}
               >
-                {settings.autoSpeak ? <Mic className="h-4 w-4 shrink-0" /> : <MicOff className="h-4 w-4 shrink-0" />}
+                {settings.autoSpeak ? (
+                  <Mic className="h-4 w-4 shrink-0" />
+                ) : (
+                  <MicOff className="h-4 w-4 shrink-0" />
+                )}
                 <span className="truncate">Tự đọc gợi ý</span>
               </button>
 

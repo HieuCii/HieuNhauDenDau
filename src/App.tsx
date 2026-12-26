@@ -1,7 +1,18 @@
 import { useEffect, useState } from 'react'
 import { MonitorPlay, RotateCcw, Sparkles } from 'lucide-react'
-import { QUESTION_BANK, selectGameQuestions } from './data/questions'
-import type { GamePhase, GameSettings, Player, Question, RoundRecord } from './types/game'
+import {
+  QUESTION_BANK,
+  customDataToQuestion,
+  selectGameQuestions,
+} from './data/questions'
+import type {
+  CustomQuestionData,
+  GamePhase,
+  GameSettings,
+  Player,
+  Question,
+  RoundRecord,
+} from './types/game'
 import { SetupScreen } from './components/SetupScreen'
 import { PassAndPlayScreen } from './components/PassAndPlayScreen'
 import { HostGuessScreen } from './components/HostGuessScreen'
@@ -9,6 +20,8 @@ import { SummaryScreen } from './components/SummaryScreen'
 import { playCorrectSound, playTapSound } from './utils/audio'
 
 const STORAGE_KEY = 'hieu-nhau-den-dau-state-v1'
+const CUSTOM_QUESTIONS_KEY = 'hieu-nhau-custom-questions-v1'
+const USED_QUESTIONS_KEY = 'hieu-nhau-used-questions-v1'
 
 interface PersistedState {
   phase: GamePhase
@@ -25,22 +38,53 @@ const DEFAULT_SETTINGS: GameSettings = {
   categories: ['personality', 'hobbies', 'habits', 'fun'],
   questionsPerPlayer: 6,
   difficulty: 'hard',
+  includeCustomQuestions: true,
   autoSpeak: true,
   soundEnabled: true,
 }
 
-function restoreQuestions(ids?: string[]): Question[] {
+function loadCustomQuestions(): CustomQuestionData[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_QUESTIONS_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as CustomQuestionData[]) : []
+  } catch {
+    return []
+  }
+}
+
+function loadUsedQuestionIds(): string[] {
+  try {
+    const raw = localStorage.getItem(USED_QUESTIONS_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as string[]) : []
+  } catch {
+    return []
+  }
+}
+
+function restoreQuestions(
+  ids: string[] | undefined,
+  customItems: CustomQuestionData[]
+): Question[] {
   if (!ids || ids.length === 0) return []
-  const byId = new Map(QUESTION_BANK.map((q) => [q.id, q]))
+  const byId = new Map<string, Question>(QUESTION_BANK.map((q) => [q.id, q]))
+  for (const item of customItems) {
+    byId.set(item.id, customDataToQuestion(item))
+  }
   return ids.map((id) => byId.get(id)).filter((q): q is Question => Boolean(q))
 }
 
-function loadSavedState(): (Partial<PersistedState> & { questions?: Question[] }) | null {
+function loadSavedState(
+  customItems: CustomQuestionData[]
+): (Partial<PersistedState> & { questions?: Question[] }) | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<PersistedState>
-    const restoredQuestions = restoreQuestions(parsed.questionIds)
+    const restoredQuestions = restoreQuestions(parsed.questionIds, customItems)
     const canResumeHost =
       (parsed.phase === 'host-round' ||
         parsed.phase === 'ready-to-host' ||
@@ -69,7 +113,11 @@ function shuffleIds(ids: string[]): string[] {
 }
 
 export function App() {
-  const [initial] = useState(() => loadSavedState())
+  const [customQuestions, setCustomQuestions] = useState<CustomQuestionData[]>(() =>
+    loadCustomQuestions()
+  )
+  const [usedQuestionIds, setUsedQuestionIds] = useState<string[]>(() => loadUsedQuestionIds())
+  const [initial] = useState(() => loadSavedState(loadCustomQuestions()))
 
   const [phase, setPhase] = useState<GamePhase>(initial?.phase ?? 'setup')
   const [players, setPlayers] = useState<Player[]>(initial?.players ?? [])
@@ -84,7 +132,25 @@ export function App() {
   const [teamScore, setTeamScore] = useState(initial?.teamScore ?? 0)
   const [records, setRecords] = useState<RoundRecord[]>(initial?.records ?? [])
 
-  // Auto-save game progress to localStorage so locking phone or refreshing never loses the session
+  // Persist custom questions
+  useEffect(() => {
+    try {
+      localStorage.setItem(CUSTOM_QUESTIONS_KEY, JSON.stringify(customQuestions))
+    } catch {
+      // ignore
+    }
+  }, [customQuestions])
+
+  // Persist anti-repeat question history
+  useEffect(() => {
+    try {
+      localStorage.setItem(USED_QUESTIONS_KEY, JSON.stringify(usedQuestionIds))
+    } catch {
+      // ignore
+    }
+  }, [usedQuestionIds])
+
+  // Auto-save active game progress
   useEffect(() => {
     try {
       const payload: PersistedState = {
@@ -99,7 +165,7 @@ export function App() {
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
     } catch {
-      // ignore quota/private-mode errors
+      // ignore
     }
   }, [phase, players, settings, questions, roundOrder, currentRoundIdx, teamScore, records])
 
@@ -108,11 +174,31 @@ export function App() {
     const pickedQuestions = selectGameQuestions(
       settings.categories,
       settings.questionsPerPlayer,
-      settings.difficulty
+      settings.difficulty,
+      {
+        playerCount: players.length,
+        usedQuestionIds,
+        customQuestions,
+        includeCustom: settings.includeCustomQuestions,
+      }
     )
+
+    // Record picked built-in questions so future games avoid repeats
+    const builtInPickedIds = pickedQuestions.filter((q) => !q.isCustom).map((q) => q.id)
+    setUsedQuestionIds((prev) => {
+      const merged = Array.from(new Set([...prev, ...builtInPickedIds]))
+      // Reset cycle smoothly if all built-in questions have been played
+      return merged.length >= QUESTION_BANK.length ? builtInPickedIds : merged
+    })
+
     setQuestions(pickedQuestions)
     setPlayers((prev) => prev.map((p) => ({ ...p, answers: {} })))
     setPhase('pass-and-play')
+  }
+
+  const handleResetUsedHistory = () => {
+    playTapSound(settings.soundEnabled)
+    setUsedQuestionIds([])
   }
 
   const handleCompleteAnswering = (updatedPlayers: Player[]) => {
@@ -161,8 +247,12 @@ export function App() {
         <SetupScreen
           players={players}
           settings={settings}
+          customQuestions={customQuestions}
+          usedQuestionCount={usedQuestionIds.length}
           onChangePlayers={setPlayers}
           onChangeSettings={setSettings}
+          onChangeCustomQuestions={setCustomQuestions}
+          onResetUsedHistory={handleResetUsedHistory}
           onStartGame={handleStartAnswering}
         />
       )}
@@ -193,8 +283,8 @@ export function App() {
               Đặt máy ra giữa nhóm thôi!
             </h2>
             <p className="mx-auto mt-3 max-w-md text-base text-slate-600">
-              Từ giờ máy sẽ đóng vai <strong>Host</strong>, lần lượt đọc ra các gợi ý để cả nhóm
-              cùng nhau suy đoán xem nhân vật bí ẩn là ai!
+              Từ giờ máy sẽ đóng vai <strong>Host</strong>, phân tích so sánh cả nhóm và lần lượt
+              đọc ra các gợi ý để mọi người cùng suy đoán nhân vật bí ẩn!
             </p>
 
             <button

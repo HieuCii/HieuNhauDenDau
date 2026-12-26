@@ -1,4 +1,9 @@
-import type { DifficultyMode, Question, QuestionCategory } from '../types/game'
+import type {
+  CustomQuestionData,
+  DifficultyMode,
+  Question,
+  QuestionCategory,
+} from '../types/game'
 
 export const CATEGORY_META: Record<
   QuestionCategory,
@@ -761,7 +766,234 @@ export const QUESTION_BANK: Question[] = [
     placeholder: 'VD: Biết lắng nghe, đúng giờ, chân thành, hài hước...',
     clueTemplate: (a) => `Phẩm chất ở người khác dễ khiến người này quý mến nhất là: "${a}".`,
   },
+
+  // ================= ĐỊNH DẠNG MỚI: CHỌN NHIỀU (TOP 2-3 ƯU TIÊN) =================
+  {
+    id: 'm-year-priority',
+    category: 'personality',
+    type: 'multi',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'ưu tiên trong năm nay',
+    prompt: 'Chọn đúng 3 điều bạn đang ưu tiên hàng đầu trong năm nay:',
+    options: [
+      'Thu nhập & Tài chính',
+      'Sức khỏe & Thể lực',
+      'Kỹ năng & Sự nghiệp',
+      'Gia đình',
+      'Tình cảm cá nhân',
+      'Du lịch & Trải nghiệm',
+      'Thời gian nghỉ ngơi',
+    ],
+    minSelect: 3,
+    maxSelect: 3,
+    clueTemplate: (a) => `3 ưu tiên hàng đầu của người này trong năm nay là: ${a}.`,
+  },
+  {
+    id: 'm-job-stay',
+    category: 'personality',
+    type: 'multi',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'yếu tố gắn bó với công việc',
+    prompt: 'Chọn 2 yếu tố quan trọng nhất giúp bạn gắn bó lâu dài với một công việc/môi trường:',
+    options: [
+      'Thu nhập xứng đáng',
+      'Đồng nghiệp & Sếp hợp gu',
+      'Thời gian linh hoạt',
+      'Học được nhiều thứ mới',
+      'Công việc ổn định, ít áp lực',
+      'Có lộ trình thăng tiến rõ',
+    ],
+    minSelect: 2,
+    maxSelect: 2,
+    clueTemplate: (a) => `2 yếu tố giữ chân người này lâu dài ở một môi trường là: ${a}.`,
+  },
+  {
+    id: 'm-recharge-ways',
+    category: 'hobbies',
+    type: 'multi',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'cách nạp lại năng lượng',
+    prompt: 'Chọn 2 cách giúp bạn nạp lại năng lượng nhanh nhất sau một tuần mệt mỏi:',
+    options: [
+      'Ngủ một giấc không báo thức',
+      'Ăn một bữa thật ngon',
+      'Nghe nhạc / xem phim một mình',
+      'Tụ tập nói chuyện với bạn thân',
+      'Vận động / tập thể thao',
+      'Đi lượn phố hoặc ra ngoại ô',
+    ],
+    minSelect: 2,
+    maxSelect: 2,
+    clueTemplate: (a) => `2 cách nạp lại năng lượng hiệu quả nhất của người này là: ${a}.`,
+  },
+  {
+    id: 'm-travel-must',
+    category: 'hobbies',
+    type: 'multi',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'tiêu chí đi du lịch',
+    prompt: 'Khi đi du lịch cùng nhóm, chọn 2 điều bạn quan tâm nhất:',
+    options: [
+      'Đồ ăn địa phương phải ngon',
+      'Chỗ ở sạch sẽ, thoải mái',
+      'Lịch trình thong thả, không gấp',
+      'Nhiều góc chụp ảnh đẹp',
+      'Chi phí hợp lý, rõ ràng',
+      'Đi được nhiều điểm nổi tiếng',
+    ],
+    minSelect: 2,
+    maxSelect: 2,
+    clueTemplate: (a) => `Khi đi du lịch cùng nhóm, 2 điều người này quan tâm nhất là: ${a}.`,
+  },
+
+  // ================= ĐỊNH DẠNG MỚI: GẮN VỚI THÀNH VIÊN TRONG NHÓM =================
+  {
+    id: 'mb-advice',
+    category: 'fun',
+    type: 'member',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'người hay hỏi ý kiến',
+    prompt: 'Khi cần lời khuyên nghiêm túc cho một quyết định khó, bạn sẽ nghĩ đến việc hỏi ai nhất trong nhóm này?',
+    clueTemplate: (a) => `Khi cần lời khuyên nghiêm túc, người này nghĩ ngay đến việc hỏi: ${a}.`,
+  },
+  {
+    id: 'mb-travel-buddy',
+    category: 'hobbies',
+    type: 'member',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'bạn đồng hành du lịch',
+    prompt: 'Nếu đi du lịch tự túc dài ngày chỉ cùng 1 người trong nhóm này, bạn thấy hợp nhịp với ai nhất?',
+    clueTemplate: (a) => `Nếu đi du lịch tự túc dài ngày, người này thấy hợp nhịp nhất khi đi cùng: ${a}.`,
+  },
+  {
+    id: 'mb-same-taste',
+    category: 'hobbies',
+    type: 'member',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'người hợp gu nhất nhóm',
+    prompt: 'Trong nhóm này, ai là người có gu ăn uống hoặc gu giải trí gần giống bạn nhất?',
+    clueTemplate: (a) => `Người này thấy mình hợp gu ăn uống / giải trí nhất với: ${a}.`,
+  },
+  {
+    id: 'mb-good-news',
+    category: 'fun',
+    type: 'member',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'người kể tin vui đầu tiên',
+    prompt: 'Nếu có một tin vui bất ngờ, ai trong nhóm này là người bạn có xu hướng nhắn kể đầu tiên?',
+    clueTemplate: (a) => `Khi có tin vui bất ngờ, người này có xu hướng nhắn kể đầu tiên cho: ${a}.`,
+  },
+  {
+    id: 'mb-crisis-partner',
+    category: 'fun',
+    type: 'member',
+    tier: 2,
+    difficulty: 'hard',
+    shortTopic: 'người tin cậy lúc có việc gấp',
+    prompt: 'Nếu nửa đêm gặp sự cố nhỏ ngoài đường cần gọi trợ giúp, bạn sẽ gọi ai đầu tiên trong nhóm?',
+    clueTemplate: (a) => `Khi gặp sự cố gấp cần trợ giúp, người đầu tiên trong nhóm người này gọi là: ${a}.`,
+  },
+
+  // ================= ĐỊNH DẠNG MỚI: ĐIỀN VÀO CHỖ TRỐNG =================
+  {
+    id: 'fl-lose-sympathy',
+    category: 'fun',
+    type: 'fill',
+    tier: 3,
+    difficulty: 'hard',
+    prompt: 'Hoàn thành câu thật lòng nhất về bạn:',
+    fillPrefix: 'Tôi dễ mất thiện cảm với người mới gặp nhất khi họ',
+    fillSuffix: '.',
+    placeholder: 'VD: nói chuyện thiếu tôn trọng, hay khoe khoang, bấm điện thoại suốt...',
+    clueTemplate: (a) => `Người này chia sẻ: "Tôi dễ mất thiện cảm với người mới gặp nhất khi họ ${a}."`,
+  },
+  {
+    id: 'fl-ideal-morning',
+    category: 'habits',
+    type: 'fill',
+    tier: 3,
+    difficulty: 'hard',
+    prompt: 'Hoàn thành câu về thói quen của bạn:',
+    fillPrefix: 'Một ngày cuối tuần lý tưởng của tôi luôn bắt đầu bằng việc',
+    fillSuffix: '.',
+    placeholder: 'VD: ngủ tới 10h, tự pha ly cà phê, đi ăn sáng một mình...',
+    clueTemplate: (a) => `Người này tiết lộ: "Một ngày cuối tuần lý tưởng của tôi luôn bắt đầu bằng việc ${a}."`,
+  },
+  {
+    id: 'fl-secret-pride',
+    category: 'personality',
+    type: 'fill',
+    tier: 3,
+    difficulty: 'hard',
+    prompt: 'Hoàn thành câu về điểm mạnh thầm kín của bạn:',
+    fillPrefix: 'Một điểm ở bản thân mà ít người để ý nhưng tôi khá tự hào là',
+    fillSuffix: '.',
+    placeholder: 'VD: nhớ rất kỹ tiểu tiết, giữ bình tĩnh tốt, tự nấu ăn ngon...',
+    clueTemplate: (a) => `Người này tự hào thầm kín rằng: "Một điểm ít người để ý nhưng tôi khá tự hào là ${a}."`,
+  },
+  {
+    id: 'fl-never-compromise',
+    category: 'personality',
+    type: 'fill',
+    tier: 3,
+    difficulty: 'hard',
+    prompt: 'Hoàn thành câu về nguyên tắc sống của bạn:',
+    fillPrefix: 'Dù bận rộn hay mệt đến mấy, tôi vẫn cố giữ nguyên tắc là',
+    fillSuffix: '.',
+    placeholder: 'VD: không bỏ bữa sáng, luôn giữ lời hứa, không mang việc lên giường...',
+    clueTemplate: (a) => `Nguyên tắc cá nhân của người này: "Dù bận hay mệt đến mấy, tôi vẫn cố giữ nguyên tắc là ${a}."`,
+  },
 ]
+
+export function customDataToQuestion(item: CustomQuestionData): Question {
+  const base = {
+    id: item.id,
+    category: 'fun' as QuestionCategory,
+    tier: (item.type === 'text' ? 3 : item.type === 'scale' ? 2 : 1) as 1 | 2 | 3,
+    difficulty: 'hard' as const,
+    prompt: item.prompt,
+    isCustom: true,
+  }
+
+  if (item.type === 'choice') {
+    return {
+      ...base,
+      type: 'choice',
+      options: item.options && item.options.length >= 2 ? item.options : ['Có', 'Không'],
+      clueTemplate: (a) => `Câu hỏi nội bộ — "${item.prompt}" → Người này chọn: "${a}".`,
+    }
+  }
+  if (item.type === 'scale') {
+    return {
+      ...base,
+      type: 'scale',
+      scaleLabels: item.scaleLabels ?? ['Rất thấp', 'Rất cao'],
+      clueTemplate: (a) => `Câu hỏi nội bộ — "${item.prompt}" → Người này chấm ${a}/5.`,
+    }
+  }
+  if (item.type === 'member') {
+    return {
+      ...base,
+      type: 'member',
+      tier: 2,
+      clueTemplate: (a) => `Câu hỏi nội bộ — "${item.prompt}" → Người này chọn: ${a}.`,
+    }
+  }
+  return {
+    ...base,
+    type: 'text',
+    placeholder: 'Nhập câu trả lời của bạn...',
+    clueTemplate: (a) => `Câu hỏi nội bộ — "${item.prompt}" → Trả lời: "${a}".`,
+  }
+}
 
 function shuffle<T>(list: T[]): T[] {
   const arr = [...list]
@@ -773,60 +1005,101 @@ function shuffle<T>(list: T[]): T[] {
 }
 
 /**
- * Selects questions tailored to the chosen difficulty mode:
- * - normal: balanced mix of classic + hard questions, ordered Tier 1 -> 2 -> 3
- * - hard: heavily prioritizes 'hard' (psychological/hidden real-life) questions, ordered Tier 1 -> 2 -> 3
- * - mindbend: strictly 'hard' questions (with minimal Tier 3 text reveals) and shuffled order so clues don't trivially escalate
+ * Selects questions tailored to the chosen difficulty mode, player count, custom questions,
+ * and anti-repeat history (prioritizing questions not played in recent games).
  */
 export function selectGameQuestions(
   categories: QuestionCategory[],
   count: number,
-  difficulty: DifficultyMode = 'hard'
+  difficulty: DifficultyMode = 'hard',
+  options?: {
+    playerCount?: number
+    usedQuestionIds?: string[]
+    customQuestions?: CustomQuestionData[]
+    includeCustom?: boolean
+  }
 ): Question[] {
+  const playerCount = options?.playerCount ?? 3
+  const usedSet = new Set(options?.usedQuestionIds ?? [])
+  const customList =
+    options?.includeCustom && options?.customQuestions
+      ? options.customQuestions
+          .filter((c) => playerCount >= 3 || c.type !== 'member')
+          .map(customDataToQuestion)
+      : []
+
   const activeCategories =
     categories.length > 0
       ? categories
       : (['personality', 'hobbies', 'habits', 'fun'] as QuestionCategory[])
 
-  const categoryPool = QUESTION_BANK.filter((q) => activeCategories.includes(q.category))
+  // Filter out 'member' questions when only 2 players (picking the other person would be trivial)
+  const eligibleBank = QUESTION_BANK.filter(
+    (q) => playerCount >= 3 || q.type !== 'member'
+  )
 
-  const pool =
+  const categoryPool = eligibleBank.filter((q) => activeCategories.includes(q.category))
+
+  const difficultyPool =
     difficulty === 'normal'
       ? categoryPool
       : categoryPool.filter((q) => q.difficulty === 'hard')
 
-  const effectivePool = pool.length >= count ? pool : categoryPool
+  const basePool = difficultyPool.length >= count ? difficultyPool : categoryPool
 
-  const tier1 = shuffle(effectivePool.filter((q) => q.tier === 1))
-  const tier2 = shuffle(effectivePool.filter((q) => q.tier === 2))
-  const tier3 = shuffle(effectivePool.filter((q) => q.tier === 3))
+  // Prioritize unplayed questions to avoid repeats across rounds
+  const freshPool = basePool.filter((q) => !usedSet.has(q.id))
+  const stalePool = basePool.filter((q) => usedSet.has(q.id))
 
-  const desiredT3 =
-    difficulty === 'mindbend'
-      ? Math.min(1, Math.floor(count / 4))
-      : difficulty === 'hard'
-        ? Math.max(1, Math.floor(count * 0.28))
-        : Math.max(1, Math.floor(count * 0.35))
-
-  const desiredT1 = Math.max(1, Math.ceil((count - desiredT3) * 0.55))
-  const desiredT2 = Math.max(0, count - desiredT1 - desiredT3)
-
-  const picked: Question[] = [
-    ...tier1.slice(0, desiredT1),
-    ...tier2.slice(0, desiredT2),
-    ...tier3.slice(0, desiredT3),
+  // Combine fresh first, then stale if needed
+  const prioritizeFresh = (tier: 1 | 2 | 3) => [
+    ...shuffle(freshPool.filter((q) => q.tier === tier)),
+    ...shuffle(stalePool.filter((q) => q.tier === tier)),
   ]
+
+  const picked: Question[] = []
+
+  // Include custom group questions first (up to count)
+  if (customList.length > 0) {
+    picked.push(...shuffle(customList).slice(0, count))
+  }
+
+  const remaining = count - picked.length
+  if (remaining > 0) {
+    const tier1 = prioritizeFresh(1)
+    const tier2 = prioritizeFresh(2)
+    const tier3 = prioritizeFresh(3)
+
+    const desiredT3 =
+      difficulty === 'mindbend'
+        ? Math.min(1, Math.floor(remaining / 4))
+        : difficulty === 'hard'
+          ? Math.max(1, Math.floor(remaining * 0.28))
+          : Math.max(1, Math.floor(remaining * 0.35))
+
+    const desiredT1 = Math.max(1, Math.ceil((remaining - desiredT3) * 0.5))
+    const desiredT2 = Math.max(0, remaining - desiredT1 - desiredT3)
+
+    picked.push(
+      ...tier1.slice(0, desiredT1),
+      ...tier2.slice(0, desiredT2),
+      ...tier3.slice(0, desiredT3)
+    )
+  }
 
   if (picked.length < count) {
     const pickedIds = new Set(picked.map((q) => q.id))
-    const leftovers = shuffle(effectivePool.filter((q) => !pickedIds.has(q.id)))
+    const leftovers = [
+      ...shuffle(freshPool.filter((q) => !pickedIds.has(q.id))),
+      ...shuffle(stalePool.filter((q) => !pickedIds.has(q.id))),
+    ]
     picked.push(...leftovers.slice(0, count - picked.length))
   }
 
   if (picked.length < count) {
     const pickedIds = new Set(picked.map((q) => q.id))
     const fallback = shuffle(
-      QUESTION_BANK.filter(
+      eligibleBank.filter(
         (q) => !pickedIds.has(q.id) && (difficulty === 'normal' || q.difficulty === 'hard')
       )
     )

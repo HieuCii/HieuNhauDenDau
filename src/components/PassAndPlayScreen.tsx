@@ -30,6 +30,37 @@ export function PassAndPlayScreen({
   const activeQuestion = questions[questionIndex]
   const currentValue = activeQuestion ? currentAnswers[activeQuestion.id] ?? '' : ''
 
+  const selectedMultiItems =
+    activeQuestion?.type === 'multi' && currentValue
+      ? currentValue.split(' • ').filter(Boolean)
+      : []
+
+  const handleToggleMultiOption = (opt: string) => {
+    const max = activeQuestion.maxSelect ?? 3
+    const exists = selectedMultiItems.includes(opt)
+    let next: string[]
+    if (exists) {
+      next = selectedMultiItems.filter((item) => item !== opt)
+    } else {
+      if (selectedMultiItems.length >= max) return
+      next = [...selectedMultiItems, opt]
+    }
+    playTapSound(soundEnabled)
+    setCurrentAnswers((prev) => ({
+      ...prev,
+      [activeQuestion.id]: next.join(' • '),
+    }))
+  }
+
+  const canProceed = (() => {
+    if (!activeQuestion) return false
+    if (activeQuestion.type === 'multi') {
+      const min = activeQuestion.minSelect ?? 2
+      return selectedMultiItems.length >= min
+    }
+    return currentValue.trim().length > 0
+  })()
+
   const handleUnlock = () => {
     playTapSound(soundEnabled)
     setCurrentAnswers({})
@@ -44,8 +75,6 @@ export function PassAndPlayScreen({
       [activeQuestion.id]: val,
     }))
   }
-
-  const canProceed = currentValue.trim().length > 0
 
   const handleNextQuestion = () => {
     if (!canProceed) return
@@ -175,11 +204,13 @@ export function PassAndPlayScreen({
             {categoryMeta.label}
           </span>
           <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600 sm:px-3 sm:py-1">
-            {activeQuestion.tier === 1
-              ? 'Gợi ý mở màn'
-              : activeQuestion.tier === 2
-                ? 'Gợi ý trung bình'
-                : 'Gợi ý dễ lộ tẩy'}
+            {activeQuestion.isCustom
+              ? 'Câu hỏi nội bộ'
+              : activeQuestion.tier === 1
+                ? 'Gợi ý mở màn'
+                : activeQuestion.tier === 2
+                  ? 'Gợi ý trung bình'
+                  : 'Gợi ý dễ lộ tẩy'}
           </span>
         </div>
 
@@ -238,6 +269,127 @@ export function PassAndPlayScreen({
                   <span>1 — {activeQuestion.scaleLabels[0]}</span>
                   <span className="text-right">5 — {activeQuestion.scaleLabels[1]}</span>
                 </div>
+              )}
+            </div>
+          )}
+
+          {activeQuestion.type === 'multi' && activeQuestion.options && (
+            <div>
+              <div className="mb-3 flex items-center justify-between text-xs font-bold text-slate-500 sm:text-sm">
+                <span>
+                  Chọn {activeQuestion.minSelect ?? 2} mục phù hợp nhất với bạn
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 ${
+                    selectedMultiItems.length >= (activeQuestion.minSelect ?? 2)
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-blue-100 text-blue-800'
+                  }`}
+                >
+                  Đã chọn {selectedMultiItems.length} / {activeQuestion.maxSelect ?? 3}
+                </span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2 sm:gap-2.5">
+                {activeQuestion.options.map((opt) => {
+                  const selected = selectedMultiItems.includes(opt)
+                  const reachedMax =
+                    !selected && selectedMultiItems.length >= (activeQuestion.maxSelect ?? 3)
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      disabled={reachedMax}
+                      onClick={() => handleToggleMultiOption(opt)}
+                      className={`btn-block flex min-h-[48px] items-center justify-between gap-2 rounded-2xl border-2 px-4 py-2.5 text-left text-sm font-bold transition-all ${
+                        selected
+                          ? 'border-blue-600 bg-blue-600 text-white shadow-[0_3px_0_0_#1d4ed8]'
+                          : reachedMax
+                            ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-400'
+                            : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-blue-400 hover:bg-white'
+                      }`}
+                    >
+                      <span>{opt}</span>
+                      {selected && <CheckCircle2 className="h-4 w-4 shrink-0" />}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeQuestion.type === 'member' && (
+            <div>
+              <p className="mb-3 text-xs font-bold text-slate-500 sm:text-sm">
+                Chọn 1 thành viên khác trong nhóm:
+              </p>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {completedPlayers
+                  .filter((p) => p.id !== activePlayer.id)
+                  .map((member) => {
+                    const selected = currentValue === member.name
+                    return (
+                      <button
+                        key={member.id}
+                        type="button"
+                        onClick={() => handleSelectAnswer(member.name)}
+                        className={`btn-block flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition-all ${
+                          selected
+                            ? 'border-blue-600 bg-blue-50 shadow-[0_4px_0_0_#1d4ed8]'
+                            : 'border-slate-200 bg-slate-50/70 hover:border-blue-400 hover:bg-white'
+                        }`}
+                      >
+                        <AvatarBadge
+                          name={member.name}
+                          color={member.color}
+                          icon={member.icon}
+                          size="md"
+                        />
+                        <span className="w-full truncate text-sm font-bold text-slate-900">
+                          {member.name}
+                        </span>
+                      </button>
+                    )
+                  })}
+              </div>
+            </div>
+          )}
+
+          {activeQuestion.type === 'fill' && (
+            <div className="rounded-2xl border-2 border-blue-100 bg-blue-50/50 p-4 sm:p-5">
+              {activeQuestion.fillPrefix && (
+                <p className="mb-3 text-base font-bold leading-relaxed text-slate-800 sm:text-lg">
+                  “{activeQuestion.fillPrefix} ...”
+                </p>
+              )}
+              <label htmlFor="fill-answer-input" className="sr-only">
+                Điền vào chỗ trống
+              </label>
+              <input
+                id="fill-answer-input"
+                type="text"
+                autoFocus
+                value={currentValue}
+                onChange={(e) =>
+                  setCurrentAnswers((prev) => ({
+                    ...prev,
+                    [activeQuestion.id]: e.target.value,
+                  }))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && canProceed) {
+                    handleNextQuestion()
+                  }
+                }}
+                placeholder={activeQuestion.placeholder ?? 'Điền tiếp vế câu của bạn...'}
+                maxLength={90}
+                className="min-h-[52px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:border-blue-600 focus:outline-none sm:text-lg"
+              />
+              {currentValue.trim() && activeQuestion.fillPrefix && (
+                <p className="mt-2.5 text-xs font-medium text-blue-800 sm:text-sm">
+                  Xem trước: “{activeQuestion.fillPrefix}{' '}
+                  <strong className="underline">{currentValue.trim()}</strong>
+                  {activeQuestion.fillSuffix ?? '.'}”
+                </p>
               )}
             </div>
           )}
