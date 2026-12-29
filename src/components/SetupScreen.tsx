@@ -379,16 +379,16 @@ export function SetupScreen({
               }}
               className="flex w-full items-center justify-between gap-3 p-4 text-left hover:bg-slate-50/70 sm:p-5"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
-                  <MessageSquarePlus className="h-5 w-5" />
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950 sm:h-10 sm:w-10">
+                  <MessageSquarePlus className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <div>
-                  <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
-                    Câu hỏi nội bộ của nhóm ({customQuestions.length})
+                <div className="min-w-0">
+                  <h2 className="truncate font-display text-base font-bold text-slate-900 sm:text-xl">
+                    Câu hỏi nội bộ ({customQuestions.length})
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Tự soạn câu hỏi riêng của hội bạn — lưu sẵn trên máy cho các lần chơi sau
+                  <p className="truncate text-[11px] text-slate-500 sm:text-xs">
+                    Tự soạn câu hỏi riêng cho hội bạn
                   </p>
                 </div>
               </div>
@@ -546,15 +546,15 @@ export function SetupScreen({
                 }}
                 className="flex w-full items-center justify-between gap-2.5 p-3.5 text-left lg:pointer-events-none lg:mb-4 lg:p-0"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white sm:h-10 sm:w-10">
                     <ShieldAlert className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
-                  <div>
-                    <h2 className="font-display text-base font-bold text-slate-900 sm:text-xl">
+                  <div className="min-w-0">
+                    <h2 className="truncate font-display text-base font-bold text-slate-900 sm:text-xl">
                       Cài đặt Gián Điệp
                     </h2>
-                    <p className="text-[11px] text-slate-500 sm:text-xs">
+                    <p className="truncate text-[11px] text-slate-500 sm:text-xs">
                       {effectiveSpyCount} Gián Điệp • {settings.soundEnabled ? 'Có âm thanh' : 'Tắt tiếng'}
                     </p>
                   </div>
@@ -690,15 +690,15 @@ export function SetupScreen({
               }}
               className="flex w-full items-center justify-between gap-2.5 p-3.5 text-left lg:pointer-events-none lg:mb-4 lg:p-0"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white sm:h-10 sm:w-10">
                   <SlidersHorizontal className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <div>
-                  <h2 className="font-display text-base font-bold text-slate-900 sm:text-xl">
+                <div className="min-w-0">
+                  <h2 className="truncate font-display text-base font-bold text-slate-900 sm:text-xl">
                     Tùy chỉnh ván chơi
                   </h2>
-                  <p className="text-[11px] text-slate-500 sm:text-xs">
+                  <p className="truncate text-[11px] text-slate-500 sm:text-xs">
                     {DIFFICULTY_META[settings.difficulty].label} • {settings.questionsPerPlayer} câu
                     • {settings.categories.length} chủ đề
                   </p>
@@ -909,7 +909,7 @@ export function SetupScreen({
       </div>
 
       {/* Mobile & Tablet Sticky Bottom Start Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-slate-200 bg-white/95 px-3.5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 w-full max-w-[100vw] overflow-x-hidden border-t-2 border-slate-200 bg-white/95 px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur-md lg:hidden">
         <div className="mx-auto max-w-xl">
           {gameMode === 'spy' ? (
             <button
