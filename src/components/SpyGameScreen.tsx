@@ -183,8 +183,8 @@ export function SpyGameScreen({
     const assignedTarget = getAssignedTargetForPlayer(activePlayer.id)
 
     return (
-      <div className="mx-auto flex min-h-[90dvh] w-full max-w-xl flex-col items-center justify-center px-3.5 py-6 sm:px-6 sm:py-8">
-        <div className="block-card-primary animate-pop-in w-full p-5 text-center sm:p-10">
+      <div className="mx-auto flex min-h-[92dvh] w-full max-w-xl flex-col items-center justify-center px-3 py-4 sm:px-6 sm:py-8">
+        <div className="block-card-primary animate-pop-in w-full p-4 text-center sm:p-8 md:p-10">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-violet-100 px-3.5 py-1 text-xs font-bold text-violet-800 sm:text-sm">
             {isCardVisible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
             <span>
@@ -241,8 +241,8 @@ export function SpyGameScreen({
               </p>
 
               {/* Identical neutral card for both Civilians and Spies — zero spoiler! */}
-              <div className="my-5 rounded-3xl border-2 border-blue-200 bg-gradient-to-b from-blue-50 to-white p-6 shadow-inner sm:my-6 sm:p-8">
-                <div className="mb-3 flex justify-center">
+              <div className="my-4 rounded-3xl border-2 border-blue-200 bg-gradient-to-b from-blue-50 to-white p-5 shadow-inner sm:my-6 sm:p-8">
+                <div className="mb-2.5 flex justify-center sm:mb-3">
                   <AvatarBadge
                     name={assignedTarget.name}
                     color={assignedTarget.color}
@@ -250,7 +250,7 @@ export function SpyGameScreen({
                     size="xl"
                   />
                 </div>
-                <p className="font-display text-3xl font-bold text-slate-900 sm:text-4xl">
+                <p className="font-display text-2xl font-bold text-slate-900 sm:text-4xl">
                   {assignedTarget.name}
                 </p>
               </div>
@@ -485,7 +485,7 @@ export function SpyGameScreen({
   const peekPlayer = peekPlayerId ? playerMap.get(peekPlayerId) : null
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3.5 py-4 sm:px-6 sm:py-7">
+    <div className="mx-auto w-full max-w-6xl px-3 py-4 pb-10 sm:px-6 sm:py-7 xl:max-w-7xl">
       {/* Top Bar */}
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -584,7 +584,7 @@ export function SpyGameScreen({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 md:grid-cols-4">
           {players.map((player) => {
             const isEliminated = eliminatedIds.includes(player.id)
             const wasSpy = roundSetup.spyIds.includes(player.id)
@@ -643,9 +643,9 @@ export function SpyGameScreen({
           })}
         </div>
 
-        {/* Confirm Elimination Bar */}
+        {/* Confirm Elimination Bar (sticky on mobile/tablet so it's always visible) */}
         {pendingSuspect && (
-          <div className="animate-pop-in mt-5 rounded-2xl border-2 border-rose-400 bg-rose-50 p-4">
+          <div className="animate-pop-in sticky bottom-3 z-20 mt-5 rounded-2xl border-2 border-rose-500 bg-rose-50/95 p-3.5 shadow-lg backdrop-blur-sm sm:p-4 lg:static lg:shadow-none">
             <p className="mb-3 text-center text-sm font-bold text-slate-900 sm:text-base">
               Cả nhóm chốt loại <span className="text-rose-600">{pendingSuspect.name}</span> vì nghi
               là Gián Điệp?
@@ -686,9 +686,9 @@ export function SpyGameScreen({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-xs sm:p-4"
         >
-          <div className="block-card-primary animate-pop-in w-full max-w-md p-5 text-center sm:p-6">
+          <div className="block-card-primary animate-pop-in max-h-[88dvh] w-full max-w-md overflow-y-auto p-4 text-center sm:p-6">
             {!peekPlayer ? (
               <>
                 <h3 className="font-display text-xl font-bold text-slate-900">

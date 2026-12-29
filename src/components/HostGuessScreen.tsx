@@ -378,12 +378,14 @@ export function HostGuessScreen({
                     }`}
                   >
                     <BarChart3 className="mt-0.5 h-4 w-4 shrink-0" />
-                    <div>
-                      <span className="font-display font-bold">
+                    <div className="min-w-0 leading-snug">
+                      <span className="block font-display font-bold sm:inline">
                         So sánh cả nhóm: {latestClue.insight.badge}
                       </span>
-                      <span className="mx-1.5 opacity-40">•</span>
-                      <span className="font-medium opacity-90">{latestClue.insight.detail}</span>
+                      <span className="mx-1.5 hidden opacity-40 sm:inline">•</span>
+                      <span className="mt-0.5 block font-medium opacity-90 sm:mt-0 sm:inline">
+                        {latestClue.insight.detail}
+                      </span>
                     </div>
                   </div>
                 )}
@@ -556,10 +558,10 @@ export function HostGuessScreen({
               </div>
             </div>
 
-            {/* Confirmation Bar */}
+            {/* Confirmation Bar (sticky on mobile/tablet so tapping top players shows confirm immediately) */}
             <div className="mt-5 border-t-2 border-slate-100 pt-4">
               {pendingCandidate ? (
-                <div className="animate-pop-in rounded-2xl border-2 border-amber-400 bg-amber-50 p-3.5">
+                <div className="animate-pop-in sticky bottom-3 z-20 rounded-2xl border-2 border-amber-500 bg-amber-50/95 p-3.5 shadow-lg backdrop-blur-sm lg:static lg:shadow-none">
                   <p className="mb-3 text-center text-sm font-bold text-slate-900">
                     Cả nhóm chốt chọn <span className="text-blue-700">{pendingCandidate.name}</span>?
                   </p>

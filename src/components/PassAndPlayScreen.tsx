@@ -355,9 +355,9 @@ export function PassAndPlayScreen({
           )}
 
           {activeQuestion.type === 'fill' && (
-            <div className="rounded-2xl border-2 border-blue-100 bg-blue-50/50 p-4 sm:p-5">
+            <div className="rounded-2xl border-2 border-blue-100 bg-blue-50/50 p-3.5 sm:p-5">
               {activeQuestion.fillPrefix && (
-                <p className="mb-3 text-base font-bold leading-relaxed text-slate-800 sm:text-lg">
+                <p className="mb-2.5 text-sm font-bold leading-relaxed text-slate-800 sm:mb-3 sm:text-lg">
                   “{activeQuestion.fillPrefix} ...”
                 </p>
               )}

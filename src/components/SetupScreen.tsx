@@ -192,10 +192,10 @@ export function SetupScreen({
   const freshRemaining = Math.max(0, QUESTION_BANK.length - usedQuestionCount)
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3.5 py-5 sm:px-6 sm:py-8 lg:py-10 xl:max-w-6xl">
+    <div className="mx-auto w-full max-w-5xl px-3 py-4 pb-28 sm:px-6 sm:py-7 lg:py-10 lg:pb-10 xl:max-w-6xl">
       {/* Header Hero */}
-      <header className="mb-6 text-center sm:mb-8">
-        <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border-2 border-blue-200 bg-white px-3 py-1 text-xs font-bold text-blue-700 shadow-xs sm:mb-3 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm">
+      <header className="mb-5 text-center sm:mb-8">
+        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border-2 border-blue-200 bg-white px-3 py-1 text-[11px] font-bold text-blue-700 shadow-xs sm:mb-3 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm">
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
           <span>Chơi chuyền tay trên 1 máy • 2 chế độ nhóm bạn</span>
         </div>
@@ -210,21 +210,21 @@ export function SetupScreen({
             </>
           )}
         </h1>
-        <p className="mx-auto mt-2.5 max-w-xl text-sm text-slate-600 sm:mt-3 sm:text-base lg:text-lg">
+        <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600 sm:mt-3 sm:text-base lg:text-lg">
           {gameMode === 'quiz'
             ? 'Lần lượt từng người trả lời bí mật về bản thân, sau đó máy làm Host phân tích & tung dần gợi ý để cả nhóm suy đoán nhân vật bí ẩn!'
             : 'Máy tự chọn tên thành viên bí mật trong nhóm — nhưng Gián Điệp nhận được một cái tên khác mà chính họ cũng không hề hay biết!'}
         </p>
 
         {/* 2-Mode Switcher */}
-        <div className="mx-auto mt-5 grid max-w-lg grid-cols-2 gap-2 rounded-2xl border-2 border-slate-200 bg-white p-1.5 shadow-xs">
+        <div className="mx-auto mt-4 grid max-w-lg grid-cols-2 gap-1.5 rounded-2xl border-2 border-slate-200 bg-white p-1.5 shadow-xs sm:mt-5 sm:gap-2">
           <button
             type="button"
             onClick={() => {
               playTapSound(settings.soundEnabled)
               onChangeGameMode('quiz')
             }}
-            className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-3 font-display text-xs font-bold transition-all sm:text-sm ${
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center font-display text-xs font-bold leading-tight transition-all sm:flex-row sm:gap-2 sm:px-3 sm:text-sm ${
               gameMode === 'quiz'
                 ? 'bg-blue-600 text-white shadow-[0_3px_0_0_#1d4ed8]'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -240,7 +240,7 @@ export function SetupScreen({
               playTapSound(settings.soundEnabled)
               onChangeGameMode('spy')
             }}
-            className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-3 font-display text-xs font-bold transition-all sm:text-sm ${
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center font-display text-xs font-bold leading-tight transition-all sm:flex-row sm:gap-2 sm:px-3 sm:text-sm ${
               gameMode === 'spy'
                 ? 'bg-rose-600 text-white shadow-[0_3px_0_0_#be123c]'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
@@ -319,7 +319,7 @@ export function SetupScreen({
                 </p>
               </div>
             ) : (
-              <ul className="grid gap-2.5 sm:grid-cols-2">
+              <ul className="grid gap-2 sm:grid-cols-2 sm:gap-2.5 lg:max-h-[380px] lg:overflow-y-auto lg:pr-1">
                 {players.map((player, index) => (
                   <li
                     key={player.id}
@@ -626,7 +626,7 @@ export function SetupScreen({
               </button>
             </div>
 
-            <div className="mt-6 border-t-2 border-slate-100 pt-5">
+            <div className="mt-6 hidden border-t-2 border-slate-100 pt-5 lg:block">
               <button
                 type="button"
                 disabled={!canStartSpy}
@@ -822,8 +822,8 @@ export function SetupScreen({
             </div>
           </div>
 
-          {/* Start CTA */}
-          <div className="mt-6 border-t-2 border-slate-100 pt-5">
+          {/* Start CTA (Desktop) */}
+          <div className="mt-6 hidden border-t-2 border-slate-100 pt-5 lg:block">
             <button
               type="button"
               disabled={!canStartQuiz}
@@ -844,6 +844,49 @@ export function SetupScreen({
           </div>
         </section>
         )}
+      </div>
+
+      {/* Mobile & Tablet Sticky Bottom Start Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-slate-200 bg-white/95 px-3.5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur-md lg:hidden">
+        <div className="mx-auto max-w-xl">
+          {gameMode === 'spy' ? (
+            <button
+              type="button"
+              disabled={!canStartSpy}
+              onClick={onStartSpyGame}
+              className={`btn-block flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-2 font-display text-base font-bold transition-all ${
+                canStartSpy
+                  ? 'border-rose-700 bg-rose-600 text-white shadow-[0_4px_0_0_#be123c] hover:bg-rose-700'
+                  : 'cursor-not-allowed border-slate-200 bg-slate-200 text-slate-400'
+              }`}
+            >
+              <Play className="h-5 w-5 fill-current" />
+              <span>
+                {canStartSpy
+                  ? `Phát tên bí mật (${players.length} người)`
+                  : 'Thêm ít nhất 3 người để chơi Gián Điệp'}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!canStartQuiz}
+              onClick={onStartGame}
+              className={`btn-block flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-2 font-display text-base font-bold transition-all ${
+                canStartQuiz
+                  ? 'border-amber-600 bg-amber-400 text-slate-950 shadow-[0_4px_0_0_#d97706] hover:bg-amber-300'
+                  : 'cursor-not-allowed border-slate-200 bg-slate-200 text-slate-400'
+              }`}
+            >
+              <Play className="h-5 w-5 fill-current" />
+              <span>
+                {canStartQuiz
+                  ? `Bắt đầu khai báo (${players.length} người)`
+                  : 'Thêm ít nhất 2 người để chơi'}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )
