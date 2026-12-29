@@ -333,9 +333,9 @@ export function HostGuessScreen({
         </section>
       ) : (
         /* ACTIVE GUESSING HOST VIEW */
-        <div className="grid gap-3.5 sm:gap-6 lg:grid-cols-12">
+        <div className="grid w-full min-w-0 gap-3.5 sm:gap-6 lg:grid-cols-12">
           {/* Left 7 cols: Host Clue Board */}
-          <section className="flex flex-col gap-3 sm:gap-4 lg:col-span-7">
+          <section className="flex w-full min-w-0 flex-col gap-3 sm:gap-4 lg:col-span-7">
             {/* Active Latest Clue Spotlight */}
             <div className="block-card-primary p-3.5 sm:p-6 lg:p-8">
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5 sm:mb-4 sm:gap-2">
@@ -496,7 +496,7 @@ export function HostGuessScreen({
           </section>
 
           {/* Right 5 cols: Who is it? Team Guessing Panel */}
-          <section className="block-card flex flex-col justify-between p-3.5 sm:p-6 lg:col-span-5">
+          <section className="block-card flex w-full min-w-0 flex-col justify-between p-3.5 sm:p-6 lg:col-span-5">
             <div>
               <div className="mb-3 flex items-center gap-2 sm:mb-4 sm:gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400 text-slate-950 sm:h-10 sm:w-10">

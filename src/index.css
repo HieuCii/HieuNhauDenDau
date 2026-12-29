@@ -80,6 +80,8 @@
 
   body {
     margin: 0;
+    width: 100%;
+    max-width: 100%;
     min-height: 100dvh;
     overflow-x: clip;
     padding-top: env(safe-area-inset-top);
@@ -95,22 +97,28 @@
     background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
   }
 
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   button,
   [role="button"] {
     cursor: pointer;
-  }
-
-  /* Prevent iOS Safari auto-zoom on input focus even when root font-size scales < 16px */
-  input[type="text"],
-  input[type="search"],
-  textarea {
-    font-size: max(16px, 1rem);
   }
 
   :focus-visible {
     outline: 3px solid var(--color-primary);
     outline-offset: 2px;
   }
+}
+
+/* Unlayered rule so no utility (e.g. text-sm) can drop input font-size below 16px on iOS Safari */
+input[type="text"],
+input[type="search"],
+textarea {
+  font-size: max(16px, 1rem) !important;
 }
 
 .font-display {

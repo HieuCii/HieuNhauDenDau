@@ -255,11 +255,11 @@ export function SetupScreen({
         </div>
       </header>
 
-      <div className="grid gap-3.5 sm:gap-6 lg:grid-cols-12">
+      <div className="grid w-full min-w-0 gap-3.5 sm:gap-6 lg:grid-cols-12">
         {/* Left column: Players + Custom Questions */}
-        <div className="flex flex-col gap-3.5 sm:gap-6 lg:col-span-7">
+        <div className="flex w-full min-w-0 flex-col gap-3.5 sm:gap-6 lg:col-span-7">
           {/* Players Card */}
-          <section className="block-card p-3.5 sm:p-6">
+          <section className="block-card w-full min-w-0 p-3.5 sm:p-6">
             <div className="mb-3 flex items-center justify-between sm:mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white sm:h-10 sm:w-10">
@@ -282,7 +282,7 @@ export function SetupScreen({
                 e.preventDefault()
                 handleAddPlayer()
               }}
-              className="mb-3 flex gap-2"
+              className="mb-3 flex w-full min-w-0 gap-2"
             >
               <label htmlFor="player-name-input" className="sr-only">
                 Tên thành viên
@@ -297,13 +297,13 @@ export function SetupScreen({
                 }}
                 placeholder="Nhập tên hoặc biệt danh..."
                 maxLength={24}
-                className="min-h-[46px] min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-[48px] sm:px-4 sm:text-base"
+                className="min-h-[46px] w-0 min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-slate-50 px-3 text-base font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-[48px] sm:px-4"
               />
               <button
                 type="submit"
-                className="btn-block inline-flex min-h-[46px] shrink-0 items-center gap-1 rounded-xl border-2 border-blue-700 bg-blue-600 px-3.5 text-sm font-bold text-white shadow-[0_4px_0_0_#1d4ed8] hover:bg-blue-700 sm:min-h-[48px] sm:gap-1.5 sm:px-4 sm:text-base"
+                className="btn-block inline-flex min-h-[46px] shrink-0 items-center gap-1 rounded-xl border-2 border-blue-700 bg-blue-600 px-3 text-sm font-bold text-white shadow-[0_4px_0_0_#1d4ed8] hover:bg-blue-700 sm:min-h-[48px] sm:gap-1.5 sm:px-4 sm:text-base"
               >
-                <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
+                <Plus className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                 <span>Thêm</span>
               </button>
             </form>
@@ -324,11 +324,11 @@ export function SetupScreen({
                 </p>
               </div>
             ) : (
-              <ul className="grid max-h-[30dvh] grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:max-h-[38dvh] sm:gap-2.5 lg:max-h-[42dvh] lg:pr-1">
+              <ul className="grid max-h-[30dvh] w-full min-w-0 grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:max-h-[38dvh] sm:gap-2.5 lg:max-h-[42dvh] lg:pr-1">
                 {players.map((player, index) => (
                   <li
                     key={player.id}
-                    className="animate-pop-in flex items-center justify-between gap-1.5 rounded-xl border-2 border-slate-200 bg-slate-50/80 p-2 transition-colors hover:border-blue-300 hover:bg-white sm:gap-2 sm:p-2.5"
+                    className="animate-pop-in flex min-w-0 items-center justify-between gap-1 rounded-xl border-2 border-slate-200 bg-slate-50/80 p-2 transition-colors hover:border-blue-300 hover:bg-white sm:gap-2 sm:p-2.5"
                   >
                     <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                       <button
@@ -370,7 +370,7 @@ export function SetupScreen({
 
           {/* Custom Group Questions Card (Quiz mode only) */}
           {gameMode === 'quiz' && (
-          <section className="block-card overflow-hidden">
+          <section className="block-card w-full min-w-0 overflow-hidden">
             <button
               type="button"
               onClick={() => {
@@ -536,7 +536,7 @@ export function SetupScreen({
 
         {/* Right column: Game Settings (collapsible summary on mobile so Setup fits 1 phone screen) */}
         {gameMode === 'spy' ? (
-          <section className="block-card flex flex-col justify-between overflow-hidden lg:col-span-5 lg:p-6">
+          <section className="block-card flex w-full min-w-0 flex-col justify-between overflow-hidden lg:col-span-5 lg:p-6">
             <div>
               <button
                 type="button"
@@ -680,7 +680,7 @@ export function SetupScreen({
             </div>
           </section>
         ) : (
-        <section className="block-card flex flex-col justify-between overflow-hidden lg:col-span-5 lg:p-6">
+        <section className="block-card flex w-full min-w-0 flex-col justify-between overflow-hidden lg:col-span-5 lg:p-6">
           <div>
             <button
               type="button"
