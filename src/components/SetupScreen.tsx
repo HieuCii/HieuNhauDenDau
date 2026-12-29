@@ -3,12 +3,14 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  HelpCircle,
   MessageSquarePlus,
   Mic,
   MicOff,
   Play,
   Plus,
   RotateCcw,
+  ShieldAlert,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -20,6 +22,7 @@ import { CATEGORY_META, DIFFICULTY_META, QUESTION_BANK } from '../data/questions
 import type {
   CustomQuestionData,
   DifficultyMode,
+  GameMode,
   GameSettings,
   Player,
   QuestionCategory,
@@ -28,15 +31,20 @@ import { AVATAR_ICONS, AvatarBadge, PLAYER_COLORS } from './AvatarBadge'
 import { playTapSound } from '../utils/audio'
 
 interface SetupScreenProps {
+  gameMode: GameMode
   players: Player[]
   settings: GameSettings
+  spyCount: number
   customQuestions: CustomQuestionData[]
   usedQuestionCount: number
+  onChangeGameMode: (mode: GameMode) => void
   onChangePlayers: (players: Player[]) => void
   onChangeSettings: (settings: GameSettings) => void
+  onChangeSpyCount: (count: number) => void
   onChangeCustomQuestions: (items: CustomQuestionData[]) => void
   onResetUsedHistory: () => void
   onStartGame: () => void
+  onStartSpyGame: () => void
 }
 
 const ALL_CATEGORIES: QuestionCategory[] = ['personality', 'hobbies', 'habits', 'fun']
@@ -50,15 +58,20 @@ const CUSTOM_TYPE_LABELS: Record<CustomQuestionData['type'], string> = {
 }
 
 export function SetupScreen({
+  gameMode,
   players,
   settings,
+  spyCount,
   customQuestions,
   usedQuestionCount,
+  onChangeGameMode,
   onChangePlayers,
   onChangeSettings,
+  onChangeSpyCount,
   onChangeCustomQuestions,
   onResetUsedHistory,
   onStartGame,
+  onStartSpyGame,
 }: SetupScreenProps) {
   const [nameInput, setNameInput] = useState('')
   const [error, setError] = useState('')
@@ -172,7 +185,10 @@ export function SetupScreen({
     onChangeCustomQuestions(customQuestions.filter((q) => q.id !== id))
   }
 
-  const canStart = players.length >= 2
+  const canStartQuiz = players.length >= 2
+  const canStartSpy = players.length >= 3
+  const maxAllowedSpies = Math.max(1, Math.floor((players.length - 1) / 2))
+  const effectiveSpyCount = Math.min(spyCount, maxAllowedSpies)
   const freshRemaining = Math.max(0, QUESTION_BANK.length - usedQuestionCount)
 
   return (
@@ -181,15 +197,59 @@ export function SetupScreen({
       <header className="mb-6 text-center sm:mb-8">
         <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border-2 border-blue-200 bg-white px-3 py-1 text-xs font-bold text-blue-700 shadow-xs sm:mb-3 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm">
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
-          <span>Chơi chuyền tay trên 1 máy • Đồng đội</span>
+          <span>Chơi chuyền tay trên 1 máy • 2 chế độ nhóm bạn</span>
         </div>
         <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-          Hiểu Nhau <span className="text-blue-600">Đến Đâu?</span>
+          {gameMode === 'quiz' ? (
+            <>
+              Hiểu Nhau <span className="text-blue-600">Đến Đâu?</span>
+            </>
+          ) : (
+            <>
+              Ai Là <span className="text-rose-600">Gián Điệp?</span>
+            </>
+          )}
         </h1>
         <p className="mx-auto mt-2.5 max-w-xl text-sm text-slate-600 sm:mt-3 sm:text-base lg:text-lg">
-          Lần lượt từng người trả lời bí mật về bản thân, sau đó máy sẽ làm Host phân tích & tung
-          dần gợi ý để cả nhóm suy đoán nhân vật bí ẩn!
+          {gameMode === 'quiz'
+            ? 'Lần lượt từng người trả lời bí mật về bản thân, sau đó máy làm Host phân tích & tung dần gợi ý để cả nhóm suy đoán nhân vật bí ẩn!'
+            : 'Máy tự chọn tên thành viên bí mật trong nhóm — nhưng Gián Điệp nhận được một cái tên khác mà chính họ cũng không hề hay biết!'}
         </p>
+
+        {/* 2-Mode Switcher */}
+        <div className="mx-auto mt-5 grid max-w-lg grid-cols-2 gap-2 rounded-2xl border-2 border-slate-200 bg-white p-1.5 shadow-xs">
+          <button
+            type="button"
+            onClick={() => {
+              playTapSound(settings.soundEnabled)
+              onChangeGameMode('quiz')
+            }}
+            className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-3 font-display text-xs font-bold transition-all sm:text-sm ${
+              gameMode === 'quiz'
+                ? 'bg-blue-600 text-white shadow-[0_3px_0_0_#1d4ed8]'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <HelpCircle className="h-4 w-4 shrink-0" />
+            <span>Hiểu Nhau Đến Đâu?</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playTapSound(settings.soundEnabled)
+              onChangeGameMode('spy')
+            }}
+            className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-3 font-display text-xs font-bold transition-all sm:text-sm ${
+              gameMode === 'spy'
+                ? 'bg-rose-600 text-white shadow-[0_3px_0_0_#be123c]'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <ShieldAlert className="h-4 w-4 shrink-0" />
+            <span>Ai Là Gián Điệp?</span>
+          </button>
+        </div>
       </header>
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
@@ -299,7 +359,8 @@ export function SetupScreen({
             )}
           </section>
 
-          {/* Custom Group Questions Card */}
+          {/* Custom Group Questions Card (Quiz mode only) */}
+          {gameMode === 'quiz' && (
           <section className="block-card overflow-hidden">
             <button
               type="button"
@@ -461,9 +522,131 @@ export function SetupScreen({
               </div>
             )}
           </section>
+          )}
         </div>
 
         {/* Right column: Game Settings */}
+        {gameMode === 'spy' ? (
+          <section className="block-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-5">
+            <div>
+              <div className="mb-4 flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-600 text-white">
+                  <ShieldAlert className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    Cài đặt Gián Điệp
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Dùng chính tên các thành viên bạn đã nhập
+                  </p>
+                </div>
+              </div>
+
+              {/* Spy Count Picker */}
+              <div className="mb-5">
+                <label className="mb-2 block text-sm font-bold text-slate-700">
+                  Số lượng Gián Điệp trong nhóm
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[1, 2, 3].map((count) => {
+                    const disabled = count > maxAllowedSpies
+                    const active = effectiveSpyCount === count
+                    return (
+                      <button
+                        key={count}
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => {
+                          playTapSound(settings.soundEnabled)
+                          onChangeSpyCount(count)
+                        }}
+                        className={`min-h-[44px] rounded-xl border-2 font-display text-xs font-bold transition-all sm:text-sm ${
+                          disabled
+                            ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
+                            : active
+                              ? 'border-rose-600 bg-rose-600 text-white shadow-[0_3px_0_0_#be123c]'
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-rose-300'
+                        }`}
+                      >
+                        {count} Gián Điệp
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="mt-1.5 text-xs font-medium text-slate-500">
+                  Cần tối thiểu 3 người (từ 5 người mở khóa 2 Gián Điệp, từ 7 người mở khóa 3 Gián
+                  Điệp).
+                </p>
+              </div>
+
+              {/* Rules Box */}
+              <div className="mb-5 rounded-2xl border-2 border-slate-200 bg-slate-50 p-4">
+                <h3 className="mb-2.5 font-display text-sm font-bold text-slate-900">
+                  Luật chơi siêu nhanh:
+                </h3>
+                <ol className="space-y-2 text-xs font-medium leading-relaxed text-slate-600 sm:text-sm">
+                  <li>
+                    <strong className="text-slate-900">1. Phát tên bí mật:</strong> Máy tự chọn 2
+                    tên khác nhau trong nhóm. Đa số nhận cùng 1 tên (<em>Dân Thường</em>), còn{' '}
+                    <strong className="text-rose-600">{effectiveSpyCount} Gián Điệp</strong> nhận
+                    tên khác.
+                  </li>
+                  <li>
+                    <strong className="text-slate-900">2. Không ai biết vai của mình:</strong> Giao
+                    diện của Gián Điệp giống hệt Dân Thường — chính họ cũng không biết mình là Gián
+                    Điệp!
+                  </li>
+                  <li>
+                    <strong className="text-slate-900">3. Mô tả & Bỏ phiếu:</strong> Lần lượt mô tả
+                    1 đặc điểm về người mình nhận được (không nói thẳng tên), rồi cùng bỏ phiếu loại
+                    người mô tả lệch nhịp nhất.
+                  </li>
+                </ol>
+              </div>
+
+              {/* Sound toggle */}
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeSettings({ ...settings, soundEnabled: !settings.soundEnabled })
+                }
+                className={`flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-xs font-bold transition-colors ${
+                  settings.soundEnabled
+                    ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                    : 'border-slate-200 bg-slate-50 text-slate-500'
+                }`}
+              >
+                {settings.soundEnabled ? (
+                  <Volume2 className="h-4 w-4 shrink-0" />
+                ) : (
+                  <VolumeX className="h-4 w-4 shrink-0" />
+                )}
+                <span>Hiệu ứng âm thanh: {settings.soundEnabled ? 'Bật' : 'Tắt'}</span>
+              </button>
+            </div>
+
+            <div className="mt-6 border-t-2 border-slate-100 pt-5">
+              <button
+                type="button"
+                disabled={!canStartSpy}
+                onClick={onStartSpyGame}
+                className={`btn-block flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl border-2 font-display text-base font-bold transition-all sm:text-lg ${
+                  canStartSpy
+                    ? 'border-rose-700 bg-rose-600 text-white shadow-[0_5px_0_0_#be123c] hover:bg-rose-700'
+                    : 'cursor-not-allowed border-slate-200 bg-slate-200 text-slate-400'
+                }`}
+              >
+                <Play className="h-5 w-5 fill-current" />
+                <span>
+                  {canStartSpy
+                    ? `Phát tên bí mật (${players.length} người)`
+                    : 'Thêm ít nhất 3 người để chơi Gián Điệp'}
+                </span>
+              </button>
+            </div>
+          </section>
+        ) : (
         <section className="block-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center gap-2.5">
@@ -643,23 +826,24 @@ export function SetupScreen({
           <div className="mt-6 border-t-2 border-slate-100 pt-5">
             <button
               type="button"
-              disabled={!canStart}
+              disabled={!canStartQuiz}
               onClick={onStartGame}
               className={`btn-block flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl border-2 font-display text-lg font-bold transition-all ${
-                canStart
+                canStartQuiz
                   ? 'border-amber-600 bg-amber-400 text-slate-950 shadow-[0_5px_0_0_#d97706] hover:bg-amber-300'
                   : 'cursor-not-allowed border-slate-200 bg-slate-200 text-slate-400'
               }`}
             >
               <Play className="h-5 w-5 fill-current" />
               <span>
-                {canStart
+                {canStartQuiz
                   ? `Bắt đầu khai báo (${players.length} người)`
                   : 'Thêm ít nhất 2 người để chơi'}
               </span>
             </button>
           </div>
         </section>
+        )}
       </div>
     </div>
   )

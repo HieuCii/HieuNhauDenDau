@@ -7,6 +7,7 @@ import {
 } from './data/questions'
 import type {
   CustomQuestionData,
+  GameMode,
   GamePhase,
   GameSettings,
   Player,
@@ -17,6 +18,7 @@ import { SetupScreen } from './components/SetupScreen'
 import { PassAndPlayScreen } from './components/PassAndPlayScreen'
 import { HostGuessScreen } from './components/HostGuessScreen'
 import { SummaryScreen } from './components/SummaryScreen'
+import { SpyGameScreen } from './components/SpyGameScreen'
 import { playCorrectSound, playTapSound } from './utils/audio'
 
 const STORAGE_KEY = 'hieu-nhau-den-dau-state-v1'
@@ -119,6 +121,8 @@ export function App() {
   const [usedQuestionIds, setUsedQuestionIds] = useState<string[]>(() => loadUsedQuestionIds())
   const [initial] = useState(() => loadSavedState(loadCustomQuestions()))
 
+  const [gameMode, setGameMode] = useState<GameMode>('quiz')
+  const [spyCount, setSpyCount] = useState<number>(1)
   const [phase, setPhase] = useState<GamePhase>(initial?.phase ?? 'setup')
   const [players, setPlayers] = useState<Player[]>(initial?.players ?? [])
   const [settings, setSettings] = useState<GameSettings>({
@@ -196,6 +200,11 @@ export function App() {
     setPhase('pass-and-play')
   }
 
+  const handleStartSpyGame = () => {
+    playTapSound(settings.soundEnabled)
+    setPhase('spy-play')
+  }
+
   const handleResetUsedHistory = () => {
     playTapSound(settings.soundEnabled)
     setUsedQuestionIds([])
@@ -245,15 +254,30 @@ export function App() {
     <main className="min-h-[100dvh] pb-10">
       {phase === 'setup' && (
         <SetupScreen
+          gameMode={gameMode}
           players={players}
           settings={settings}
+          spyCount={spyCount}
           customQuestions={customQuestions}
           usedQuestionCount={usedQuestionIds.length}
+          onChangeGameMode={setGameMode}
           onChangePlayers={setPlayers}
           onChangeSettings={setSettings}
+          onChangeSpyCount={setSpyCount}
           onChangeCustomQuestions={setCustomQuestions}
           onResetUsedHistory={handleResetUsedHistory}
           onStartGame={handleStartAnswering}
+          onStartSpyGame={handleStartSpyGame}
+        />
+      )}
+
+      {phase === 'spy-play' && (
+        <SpyGameScreen
+          players={players}
+          spyCount={spyCount}
+          soundEnabled={settings.soundEnabled}
+          onToggleSound={() => handleToggleSetting('soundEnabled')}
+          onBackToSetup={() => setPhase('setup')}
         />
       )}
 

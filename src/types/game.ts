@@ -81,9 +81,17 @@ export interface RoundRecord {
   gaveUp: boolean
 }
 
+export type GameMode = 'quiz' | 'spy'
+
+export interface SpySettings {
+  spyCount: number
+  soundEnabled: boolean
+}
+
 export type GamePhase =
   | 'setup'
   | 'pass-and-play'
   | 'ready-to-host'
   | 'host-round'
   | 'summary'
+  | 'spy-play'
