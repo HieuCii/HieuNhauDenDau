@@ -76,24 +76,26 @@ export function SummaryScreen({
   const hardestPlayer = players.find((p) => p.id === hardestRecord?.targetPlayerId)
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-3.5 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-4xl px-3 py-4 sm:px-6 sm:py-8">
       {/* Main Trophy Banner */}
-      <section className="block-card-primary animate-pop-in p-5 text-center sm:p-10">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-amber-500 bg-amber-400 text-slate-950 shadow-[0_4px_0_0_#d97706] sm:mb-4 sm:h-16 sm:w-16">
-          <Trophy className="h-8 w-8 sm:h-9 sm:w-9" />
+      <section className="block-card-primary animate-pop-in p-4 text-center sm:p-10">
+        <div className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-amber-500 bg-amber-400 text-slate-950 shadow-[0_4px_0_0_#d97706] sm:mb-4 sm:h-16 sm:w-16">
+          <Trophy className="h-6 w-6 sm:h-9 sm:w-9" />
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1 font-display text-xs font-bold sm:px-4 sm:text-sm ${rank.badgeClass}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-0.5 font-display text-xs font-bold sm:px-4 sm:py-1 sm:text-sm ${rank.badgeClass}`}
         >
-          <Sparkles className="h-4 w-4" />
+          <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           <span>{rank.title}</span>
         </span>
 
-        <h1 className="mt-3 font-display text-4xl font-bold text-slate-900 sm:mt-4 sm:text-6xl">
-          {totalScore} <span className="text-xl text-blue-600 sm:text-3xl">điểm</span>
+        <h1 className="mt-2.5 font-display text-3xl font-bold text-slate-900 sm:mt-4 sm:text-6xl">
+          {totalScore} <span className="text-lg text-blue-600 sm:text-3xl">điểm</span>
         </h1>
-        <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600 sm:text-base">{rank.subtitle}</p>
+        <p className="mx-auto mt-1.5 max-w-lg text-xs text-slate-600 sm:mt-2 sm:text-base">
+          {rank.subtitle}
+        </p>
 
         {/* Quick Stats */}
         <div className="mx-auto mt-5 grid max-w-xl grid-cols-3 gap-2 sm:mt-6 sm:gap-3">

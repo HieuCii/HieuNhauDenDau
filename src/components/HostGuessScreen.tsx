@@ -4,6 +4,8 @@ import {
   ArrowRight,
   BarChart3,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Eye,
   HelpCircle,
   Lightbulb,
@@ -70,6 +72,7 @@ export function HostGuessScreen({
   const [shakeId, setShakeId] = useState<string | null>(null)
   const [roundOutcome, setRoundOutcome] = useState<'playing' | 'won' | 'gave-up'>('playing')
   const [earnedPoints, setEarnedPoints] = useState(0)
+  const [showPrevCluesMobile, setShowPrevCluesMobile] = useState(false)
 
   // Reset per-round local state whenever the round changes
   useEffect(() => {
@@ -80,6 +83,7 @@ export function HostGuessScreen({
     setShakeId(null)
     setRoundOutcome('playing')
     setEarnedPoints(0)
+    setShowPrevCluesMobile(false)
   }, [currentRoundIdx])
 
   const clues = useMemo(
@@ -329,21 +333,21 @@ export function HostGuessScreen({
         </section>
       ) : (
         /* ACTIVE GUESSING HOST VIEW */
-        <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
+        <div className="grid gap-3.5 sm:gap-6 lg:grid-cols-12">
           {/* Left 7 cols: Host Clue Board */}
-          <section className="flex flex-col gap-4 lg:col-span-7">
+          <section className="flex flex-col gap-3 sm:gap-4 lg:col-span-7">
             {/* Active Latest Clue Spotlight */}
-            <div className="block-card-primary p-4 sm:p-6 lg:p-8">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+            <div className="block-card-primary p-3.5 sm:p-6 lg:p-8">
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5 sm:mb-4 sm:gap-2">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-1 font-display text-xs font-bold text-white sm:gap-1.5 sm:px-3">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-0.5 font-display text-[11px] font-bold text-white sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs">
                     <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
                     <span>
                       Gợi ý {revealedCount} / {clues.length}
                     </span>
                   </span>
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-bold sm:px-2.5 sm:text-xs ${
                       latestClue.question.isCustom
                         ? 'border-amber-300 bg-amber-100 text-amber-900'
                         : CATEGORY_META[latestClue.question.category].badgeClass
@@ -355,19 +359,19 @@ export function HostGuessScreen({
                   </span>
                 </div>
 
-                <span className="rounded-full bg-amber-100 px-2.5 py-1 font-display text-xs font-bold text-amber-900 sm:px-3">
-                  Đúng ngay: +{Math.max(30, potentialPoints - eliminatedIds.length * 40)}đ
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-display text-[11px] font-bold text-amber-900 sm:px-3 sm:py-1 sm:text-xs">
+                  +{Math.max(30, potentialPoints - eliminatedIds.length * 40)}đ
                 </span>
               </div>
 
-              <div key={revealedCount} className="animate-pop-in my-3 sm:my-4">
-                <p className="font-display text-xl font-bold leading-snug text-slate-900 sm:text-2xl lg:text-3xl xl:text-4xl">
+              <div key={revealedCount} className="animate-pop-in my-2 sm:my-4">
+                <p className="font-display text-lg font-bold leading-snug text-slate-900 sm:text-2xl lg:text-3xl xl:text-4xl">
                   “{latestClue.text}”
                 </p>
 
                 {latestClue.insight && (
                   <div
-                    className={`mt-4 flex items-start gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-xs sm:text-sm ${
+                    className={`mt-2.5 flex items-start gap-2 rounded-xl border-2 px-3 py-2 text-[11px] sm:mt-4 sm:gap-2.5 sm:rounded-2xl sm:px-3.5 sm:py-2.5 sm:text-sm ${
                       latestClue.insight.tone === 'amber'
                         ? 'border-amber-300 bg-amber-50 text-amber-950'
                         : latestClue.insight.tone === 'violet'
@@ -392,35 +396,35 @@ export function HostGuessScreen({
               </div>
 
               {/* Host Controls */}
-              <div className="mt-5 flex flex-col gap-2.5 border-t-2 border-slate-100 pt-4 sm:mt-6 sm:flex-row sm:items-center">
+              <div className="mt-3.5 grid grid-cols-2 gap-2 border-t-2 border-slate-100 pt-3 sm:mt-6 sm:flex sm:flex-row sm:items-center sm:gap-2.5 sm:pt-4">
                 <button
                   type="button"
                   onClick={handleSpeakLatest}
-                  className="btn-block inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border-2 border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:border-blue-400 hover:bg-blue-50 sm:justify-start"
+                  className="btn-block inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 hover:border-blue-400 hover:bg-blue-50 sm:min-h-[46px] sm:gap-2 sm:px-4 sm:text-sm"
                 >
-                  <Volume2 className="h-4 w-4 text-blue-600" />
-                  <span>Đọc to gợi ý</span>
+                  <Volume2 className="h-4 w-4 shrink-0 text-blue-600" />
+                  <span className="truncate">Đọc to</span>
                 </button>
 
                 {!allCluesRevealed ? (
                   <button
                     type="button"
                     onClick={handleOpenNextClue}
-                    className="btn-block inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-violet-700 bg-violet-600 px-4 font-display text-sm font-bold text-white shadow-[0_4px_0_0_#5b21b6] hover:bg-violet-700"
+                    className="btn-block inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-violet-700 bg-violet-600 px-3 font-display text-xs font-bold text-white shadow-[0_3px_0_0_#5b21b6] hover:bg-violet-700 sm:min-h-[46px] sm:flex-1 sm:gap-2 sm:px-4 sm:text-sm sm:shadow-[0_4px_0_0_#5b21b6]"
                   >
                     <Lightbulb className="h-4 w-4 shrink-0 text-amber-300" />
-                    <span>
-                      Mở gợi ý tiếp ({clues.length - revealedCount} còn lại)
+                    <span className="truncate">
+                      Gợi ý tiếp ({clues.length - revealedCount})
                     </span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={handleGiveUp}
-                    className="btn-block inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 text-sm font-bold text-rose-700 hover:bg-rose-100"
+                    className="btn-block inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-rose-300 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 sm:min-h-[46px] sm:flex-1 sm:gap-2 sm:px-4 sm:text-sm"
                   >
                     <Eye className="h-4 w-4 shrink-0" />
-                    <span>Bỏ cuộc & Lật bài</span>
+                    <span className="truncate">Lật bài</span>
                   </button>
                 )}
               </div>
@@ -428,30 +432,50 @@ export function HostGuessScreen({
 
             {/* Group Twin Comparison Bonus Card (unlocks from clue 2+) */}
             {twinInsight && revealedCount >= 2 && (
-              <div className="animate-pop-in flex items-start gap-3 rounded-2xl border-2 border-violet-300 bg-gradient-to-r from-violet-50 to-blue-50 p-4 shadow-xs">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white">
-                  <BarChart3 className="h-5 w-5" />
+              <div className="animate-pop-in flex items-start gap-2.5 rounded-2xl border-2 border-violet-300 bg-gradient-to-r from-violet-50 to-blue-50 p-3 shadow-xs sm:gap-3 sm:p-4">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white sm:h-9 sm:w-9">
+                  <BarChart3 className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-display text-xs font-bold uppercase tracking-wide text-violet-700">
-                    Gợi ý phân tích tổng hợp • {twinInsight.badge}
+                  <p className="font-display text-[11px] font-bold uppercase tracking-wide text-violet-700 sm:text-xs">
+                    Phân tích tổng hợp • {twinInsight.badge}
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-slate-800">{twinInsight.text}</p>
+                  <p className="mt-0.5 text-xs font-semibold text-slate-800 sm:text-sm">
+                    {twinInsight.text}
+                  </p>
                 </div>
               </div>
             )}
 
-            {/* Previous Clues History */}
+            {/* Previous Clues History (collapsible on mobile so guessing grid stays visible) */}
             {revealedCount > 1 && (
-              <div className="block-card p-4 sm:p-5">
-                <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wider text-slate-500">
-                  Các gợi ý đã mở trước đó
-                </h3>
-                <ul className="space-y-2">
+              <div className="block-card overflow-hidden lg:p-5">
+                <button
+                  type="button"
+                  onClick={() => setShowPrevCluesMobile((v) => !v)}
+                  className="flex w-full items-center justify-between gap-2 p-3 text-left lg:pointer-events-none lg:mb-3 lg:p-0"
+                >
+                  <h3 className="font-display text-xs font-bold uppercase tracking-wider text-slate-500 sm:text-sm">
+                    Các gợi ý đã mở ({revealedCount - 1})
+                  </h3>
+                  <span className="flex items-center gap-1 text-xs font-bold text-blue-600 lg:hidden">
+                    <span>{showPrevCluesMobile ? 'Ẩn' : 'Xem'}</span>
+                    {showPrevCluesMobile ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
+                  </span>
+                </button>
+                <ul
+                  className={`${
+                    showPrevCluesMobile ? 'block' : 'hidden'
+                  } space-y-2 border-t border-slate-100 p-3 pt-2.5 lg:block lg:border-t-0 lg:p-0`}
+                >
                   {clues.slice(0, revealedCount - 1).map((clue, idx) => (
                     <li
                       key={clue.question.id}
-                      className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700"
+                      className="flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 sm:gap-2.5 sm:px-3.5 sm:py-2.5 sm:text-sm"
                     >
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 font-display text-xs font-bold text-blue-700">
                         {idx + 1}
@@ -459,7 +483,7 @@ export function HostGuessScreen({
                       <div className="min-w-0 flex-1">
                         <span>{clue.text}</span>
                         {clue.insight && (
-                          <span className="ml-2 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                          <span className="ml-1.5 inline-block rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900 sm:text-[11px]">
                             {clue.insight.badge}
                           </span>
                         )}
@@ -472,18 +496,18 @@ export function HostGuessScreen({
           </section>
 
           {/* Right 5 cols: Who is it? Team Guessing Panel */}
-          <section className="block-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-5">
+          <section className="block-card flex flex-col justify-between p-3.5 sm:p-6 lg:col-span-5">
             <div>
-              <div className="mb-4 flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
-                  <HelpCircle className="h-5 w-5" />
+              <div className="mb-3 flex items-center gap-2 sm:mb-4 sm:gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400 text-slate-950 sm:h-10 sm:w-10">
+                  <HelpCircle className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-xl font-bold text-slate-900">
+                  <h2 className="font-display text-base font-bold text-slate-900 sm:text-xl">
                     Người bí ẩn là ai?
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Cả nhóm bàn tán rồi bấm chọn 1 cái tên bên dưới
+                  <p className="text-[11px] text-slate-500 sm:text-xs">
+                    Bấm chọn 1 thành viên bên dưới để chốt đáp án
                   </p>
                 </div>
               </div>
@@ -491,14 +515,14 @@ export function HostGuessScreen({
               {wrongFeedback && (
                 <div
                   role="alert"
-                  className="animate-pop-in mb-4 flex items-start gap-2 rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-800"
+                  className="animate-pop-in mb-3 flex items-start gap-2 rounded-xl border-2 border-rose-200 bg-rose-50 p-2.5 text-xs font-semibold text-rose-800 sm:mb-4 sm:p-3 sm:text-sm"
                 >
                   <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
                   <span>{wrongFeedback}</span>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-2 xl:grid-cols-3">
                 {players.map((player) => {
                   const isSolvedPreviously = solvedPlayerIds.includes(player.id)
                   const isEliminated = eliminatedIds.includes(player.id)
@@ -515,11 +539,11 @@ export function HostGuessScreen({
                         playTapSound(settings.soundEnabled)
                         setPendingCandidateId(isPending ? null : player.id)
                       }}
-                      className={`btn-block relative flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition-all ${
+                      className={`btn-block relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 text-center transition-all sm:gap-2 sm:p-3 ${
                         isShaking ? 'animate-shake' : ''
                       } ${
                         isPending
-                          ? 'border-amber-500 bg-amber-50 shadow-[0_4px_0_0_#d97706]'
+                          ? 'border-amber-500 bg-amber-50 shadow-[0_3px_0_0_#d97706] sm:shadow-[0_4px_0_0_#d97706]'
                           : isSolvedPreviously
                             ? 'cursor-not-allowed border-emerald-200 bg-emerald-50/50 opacity-65'
                             : isEliminated
@@ -535,7 +559,7 @@ export function HostGuessScreen({
                         dimmed={disabled}
                       />
                       <span
-                        className={`w-full truncate text-sm font-bold ${
+                        className={`w-full truncate text-xs font-bold sm:text-sm ${
                           isEliminated ? 'text-slate-400 line-through' : 'text-slate-900'
                         }`}
                       >
@@ -543,13 +567,13 @@ export function HostGuessScreen({
                       </span>
 
                       {isSolvedPreviously && (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-                          Đã lộ diện
+                        <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 sm:px-2 sm:text-[11px]">
+                          Đã lộ
                         </span>
                       )}
                       {isEliminated && (
-                        <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700">
-                          Không phải
+                        <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 sm:px-2 sm:text-[11px]">
+                          Sai rồi
                         </span>
                       )}
                     </button>

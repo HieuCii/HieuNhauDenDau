@@ -531,33 +531,32 @@ export function SpyGameScreen({
       </header>
 
       {/* Discussion Instructions & Speaking Order */}
-      <section className="block-card-primary mb-5 p-4 sm:mb-6 sm:p-6">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
-            <MessageCircle className="h-5 w-5" />
+      <section className="block-card-primary mb-3.5 p-3.5 sm:mb-6 sm:p-6">
+        <div className="flex items-start gap-2.5 sm:gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white sm:h-10 sm:w-10">
+            <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="font-display text-lg font-bold text-slate-900 sm:text-2xl">
-              Lượt mô tả & Truy tìm Gián Điệp!
+            <h1 className="font-display text-base font-bold text-slate-900 sm:text-2xl">
+              Mô tả & Truy tìm Gián Điệp!
             </h1>
-            <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-              Mỗi người còn lại lần lượt nói <strong>1 câu mô tả</strong> về nhân vật mình nhận được
-              (không nói thẳng tên). Nghe kỹ xem ai mô tả <em>"lệch tông"</em> rồi cả nhóm cùng bỏ
-              phiếu loại 1 người bên dưới!
+            <p className="mt-0.5 text-[11px] text-slate-600 sm:mt-1 sm:text-sm">
+              Mỗi người nói <strong>1 câu mô tả</strong> (không nói thẳng tên), nghe ai{' '}
+              <em>"lệch tông"</em> rồi bỏ phiếu loại bên dưới!
             </p>
           </div>
         </div>
 
-        {/* Speaking Order Chips */}
-        <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-3">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-blue-800">
-            Thứ tự gợi ý phát biểu vòng này:
+        {/* Speaking Order Chips — horizontal scroll on phones to save vertical space */}
+        <div className="mt-2.5 rounded-xl border border-blue-100 bg-blue-50/70 p-2.5 sm:mt-4 sm:p-3">
+          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-blue-800 sm:mb-2 sm:text-xs">
+            Thứ tự gợi ý phát biểu:
           </p>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
             {aliveSpeakingOrder.map((p, idx) => (
               <span
                 key={p.id}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold sm:py-1 sm:text-xs ${
                   idx === 0
                     ? 'border-amber-400 bg-amber-100 text-amber-950'
                     : 'border-slate-200 bg-white text-slate-700'
@@ -572,19 +571,19 @@ export function SpyGameScreen({
       </section>
 
       {/* Voting Grid */}
-      <section className="block-card p-4 sm:p-6">
-        <div className="mb-4 flex items-center justify-between gap-2">
+      <section className="block-card p-3.5 sm:p-6">
+        <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
           <div>
-            <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
+            <h2 className="font-display text-base font-bold text-slate-900 sm:text-xl">
               Bỏ phiếu loại người bị nghi ngờ
             </h2>
-            <p className="text-xs text-slate-500">
-              Bấm chọn thành viên có nhiều phiếu bầu nhất để loại khỏi vòng chơi
+            <p className="text-[11px] text-slate-500 sm:text-xs">
+              Bấm chọn thành viên có nhiều phiếu bầu nhất để loại
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 md:grid-cols-4">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-2.5 md:grid-cols-4">
           {players.map((player) => {
             const isEliminated = eliminatedIds.includes(player.id)
             const wasSpy = roundSetup.spyIds.includes(player.id)
@@ -599,9 +598,9 @@ export function SpyGameScreen({
                   playTapSound(soundEnabled)
                   setPendingSuspectId(isPending ? null : player.id)
                 }}
-                className={`btn-block flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition-all ${
+                className={`btn-block flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 text-center transition-all sm:gap-2 sm:p-3 ${
                   isPending
-                    ? 'border-rose-500 bg-rose-50 shadow-[0_4px_0_0_#e11d48]'
+                    ? 'border-rose-500 bg-rose-50 shadow-[0_3px_0_0_#e11d48] sm:shadow-[0_4px_0_0_#e11d48]'
                     : isEliminated
                       ? 'cursor-not-allowed border-slate-200 bg-slate-100/80 opacity-65'
                       : 'border-slate-200 bg-slate-50/70 hover:border-blue-400 hover:bg-white'
@@ -615,7 +614,7 @@ export function SpyGameScreen({
                   dimmed={isEliminated}
                 />
                 <span
-                  className={`w-full truncate text-sm font-bold ${
+                  className={`w-full truncate text-xs font-bold sm:text-sm ${
                     isEliminated ? 'text-slate-400 line-through' : 'text-slate-900'
                   }`}
                 >
@@ -624,7 +623,7 @@ export function SpyGameScreen({
 
                 {isEliminated ? (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold sm:px-2 sm:text-[11px] ${
                       wasSpy
                         ? 'bg-rose-100 text-rose-700'
                         : 'bg-slate-200 text-slate-600'
@@ -633,9 +632,9 @@ export function SpyGameScreen({
                     {wasSpy ? 'Gián Điệp' : 'Dân Thường'}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 sm:gap-1 sm:px-2 sm:text-[11px]">
                     <UserCheck className="h-3 w-3" />
-                    <span>Còn sống</span>
+                    <span>Sống</span>
                   </span>
                 )}
               </button>

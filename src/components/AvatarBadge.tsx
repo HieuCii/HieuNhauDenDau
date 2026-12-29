@@ -81,17 +81,17 @@ export function AvatarBadge({
     .join('')
 
   const sizeClasses = {
-    sm: 'w-9 h-9 text-xs rounded-xl',
-    md: 'w-12 h-12 text-sm rounded-2xl',
-    lg: 'w-16 h-16 text-lg rounded-2xl',
-    xl: 'w-24 h-24 text-2xl rounded-3xl',
+    sm: 'w-8 h-8 text-[11px] rounded-xl sm:w-9 sm:h-9 sm:text-xs',
+    md: 'w-10 h-10 text-xs rounded-xl sm:w-12 sm:h-12 sm:text-sm sm:rounded-2xl',
+    lg: 'w-12 h-12 text-sm rounded-2xl sm:w-16 sm:h-16 sm:text-lg',
+    xl: 'w-16 h-16 text-lg rounded-2xl sm:w-24 sm:h-24 sm:text-2xl sm:rounded-3xl',
   }[size]
 
   const badgeIconClasses = {
-    sm: 'w-4 h-4 -bottom-1 -right-1 p-0.5',
-    md: 'w-5 h-5 -bottom-1 -right-1 p-0.5',
-    lg: 'w-6 h-6 -bottom-1.5 -right-1.5 p-1',
-    xl: 'w-8 h-8 -bottom-2 -right-2 p-1.5',
+    sm: 'w-3.5 h-3.5 -bottom-1 -right-1 p-0.5 sm:w-4 sm:h-4',
+    md: 'w-4 h-4 -bottom-1 -right-1 p-0.5 sm:w-5 sm:h-5',
+    lg: 'w-5 h-5 -bottom-1 -right-1 p-0.5 sm:w-6 sm:h-6 sm:-bottom-1.5 sm:-right-1.5 sm:p-1',
+    xl: 'w-6 h-6 -bottom-1.5 -right-1.5 p-1 sm:w-8 sm:h-8 sm:-bottom-2 sm:-right-2 sm:p-1.5',
   }[size]
 
   return (

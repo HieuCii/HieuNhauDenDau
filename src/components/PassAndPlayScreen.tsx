@@ -162,10 +162,10 @@ export function PassAndPlayScreen({
   const progressPercent = Math.round(((questionIndex + 1) / questions.length) * 100)
 
   return (
-    <div className="mx-auto flex min-h-[90dvh] w-full max-w-2xl flex-col justify-start px-3.5 py-4 sm:justify-center sm:px-6 sm:py-8">
+    <div className="mx-auto flex h-[100dvh] w-full max-w-2xl flex-col px-3 py-3 sm:h-auto sm:min-h-[90dvh] sm:justify-center sm:px-6 sm:py-8">
       {/* Top Player Bar */}
-      <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4 sm:gap-3">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+      <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2 sm:mb-4 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <AvatarBadge
             name={activePlayer.name}
             color={activePlayer.color}
@@ -176,50 +176,54 @@ export function PassAndPlayScreen({
             <p className="truncate font-display text-sm font-bold text-slate-900 sm:text-base">
               Lượt của {activePlayer.name}
             </p>
-            <p className="flex items-center gap-1 text-xs font-medium text-slate-500">
+            <p className="flex items-center gap-1 text-[11px] font-medium text-slate-500 sm:text-xs">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
               <span className="truncate">Đang trả lời bí mật</span>
             </p>
           </div>
         </div>
-        <div className="shrink-0 rounded-xl border-2 border-blue-200 bg-white px-3 py-1 font-display text-xs font-bold text-blue-700 sm:px-3.5 sm:py-1.5 sm:text-sm">
+        <div className="shrink-0 rounded-xl border-2 border-blue-200 bg-white px-2.5 py-1 font-display text-xs font-bold text-blue-700 sm:px-3.5 sm:py-1.5 sm:text-sm">
           Câu {questionIndex + 1} / {questions.length}
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="mb-4 h-2.5 w-full overflow-hidden rounded-full border border-blue-200 bg-white sm:mb-6 sm:h-3">
+      <div className="mb-3 h-2 w-full shrink-0 overflow-hidden rounded-full border border-blue-200 bg-white sm:mb-6 sm:h-3">
         <div
           className="h-full rounded-full bg-blue-600 transition-all duration-300"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
-      {/* Question Card */}
-      <div key={activeQuestion.id} className="block-card animate-pop-in p-4 sm:p-8">
-        <div className="mb-3 flex flex-wrap items-center gap-2 sm:mb-4">
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold sm:px-3 sm:py-1 ${categoryMeta.badgeClass}`}
-          >
-            {categoryMeta.label}
-          </span>
-          <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600 sm:px-3 sm:py-1">
-            {activeQuestion.isCustom
-              ? 'Câu hỏi nội bộ'
-              : activeQuestion.tier === 1
-                ? 'Gợi ý mở màn'
-                : activeQuestion.tier === 2
-                  ? 'Gợi ý trung bình'
-                  : 'Gợi ý dễ lộ tẩy'}
-          </span>
-        </div>
+      {/* Question Card — fills remaining height cleanly on mobile */}
+      <div
+        key={activeQuestion.id}
+        className="block-card animate-pop-in flex min-h-0 flex-1 flex-col justify-between p-3.5 sm:flex-none sm:p-8"
+      >
+        <div className="min-h-0 flex-1 overflow-y-auto pr-0.5 sm:overflow-visible">
+          <div className="mb-2.5 flex flex-wrap items-center gap-1.5 sm:mb-4 sm:gap-2">
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold sm:px-3 sm:py-1 sm:text-xs ${categoryMeta.badgeClass}`}
+            >
+              {categoryMeta.label}
+            </span>
+            <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 sm:px-3 sm:py-1 sm:text-xs">
+              {activeQuestion.isCustom
+                ? 'Câu hỏi nội bộ'
+                : activeQuestion.tier === 1
+                  ? 'Gợi ý mở màn'
+                  : activeQuestion.tier === 2
+                    ? 'Gợi ý trung bình'
+                    : 'Gợi ý dễ lộ tẩy'}
+            </span>
+          </div>
 
-        <h2 className="font-display text-xl font-bold leading-snug text-slate-900 sm:text-2xl md:text-3xl">
-          {activeQuestion.prompt}
-        </h2>
+          <h2 className="font-display text-lg font-bold leading-snug text-slate-900 sm:text-2xl md:text-3xl">
+            {activeQuestion.prompt}
+          </h2>
 
-        {/* Answer Input by Type */}
-        <div className="mt-5 sm:mt-6">
+          {/* Answer Input by Type */}
+          <div className="mt-4 sm:mt-6">
           {activeQuestion.type === 'choice' && activeQuestion.options && (
             <div className="grid gap-2.5 sm:gap-3">
               {activeQuestion.options.map((opt) => {
@@ -425,9 +429,10 @@ export function PassAndPlayScreen({
             </div>
           )}
         </div>
+        </div>
 
-        {/* Navigation Buttons */}
-        <div className="mt-6 flex items-center justify-between gap-2.5 border-t-2 border-slate-100 pt-4 sm:mt-8 sm:gap-3 sm:pt-5">
+        {/* Navigation Buttons — pinned to bottom of card on mobile */}
+        <div className="mt-3 flex shrink-0 items-center justify-between gap-2.5 border-t-2 border-slate-100 pt-3 sm:mt-8 sm:gap-3 sm:pt-5">
           <button
             type="button"
             disabled={questionIndex === 0}

@@ -76,6 +76,9 @@ export function SetupScreen({
   const [nameInput, setNameInput] = useState('')
   const [error, setError] = useState('')
 
+  // Mobile collapsible settings drawer so mobile fits in 1 screen by default
+  const [showMobileSettings, setShowMobileSettings] = useState(false)
+
   // Custom question editor state
   const [showCustomPanel, setShowCustomPanel] = useState(false)
   const [customType, setCustomType] = useState<CustomQuestionData['type']>('text')
@@ -192,14 +195,14 @@ export function SetupScreen({
   const freshRemaining = Math.max(0, QUESTION_BANK.length - usedQuestionCount)
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 py-4 pb-28 sm:px-6 sm:py-7 lg:py-10 lg:pb-10 xl:max-w-6xl">
+    <div className="mx-auto w-full max-w-5xl px-3 py-3 pb-24 sm:px-6 sm:py-7 lg:py-10 lg:pb-10 xl:max-w-6xl">
       {/* Header Hero */}
-      <header className="mb-5 text-center sm:mb-8">
-        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border-2 border-blue-200 bg-white px-3 py-1 text-[11px] font-bold text-blue-700 shadow-xs sm:mb-3 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-sm">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500 sm:h-4 sm:w-4" />
+      <header className="mb-3.5 text-center sm:mb-8">
+        <div className="mb-2 hidden items-center gap-2 rounded-full border-2 border-blue-200 bg-white px-4 py-1.5 text-sm font-bold text-blue-700 shadow-xs sm:inline-flex">
+          <Sparkles className="h-4 w-4 shrink-0 text-amber-500" />
           <span>Chơi chuyền tay trên 1 máy • 2 chế độ nhóm bạn</span>
         </div>
-        <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
           {gameMode === 'quiz' ? (
             <>
               Hiểu Nhau <span className="text-blue-600">Đến Đâu?</span>
@@ -210,28 +213,28 @@ export function SetupScreen({
             </>
           )}
         </h1>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600 sm:mt-3 sm:text-base lg:text-lg">
+        <p className="mx-auto mt-2 hidden max-w-xl text-sm text-slate-600 sm:mt-3 sm:block sm:text-base lg:text-lg">
           {gameMode === 'quiz'
             ? 'Lần lượt từng người trả lời bí mật về bản thân, sau đó máy làm Host phân tích & tung dần gợi ý để cả nhóm suy đoán nhân vật bí ẩn!'
             : 'Máy tự chọn tên thành viên bí mật trong nhóm — nhưng Gián Điệp nhận được một cái tên khác mà chính họ cũng không hề hay biết!'}
         </p>
 
         {/* 2-Mode Switcher */}
-        <div className="mx-auto mt-4 grid max-w-lg grid-cols-2 gap-1.5 rounded-2xl border-2 border-slate-200 bg-white p-1.5 shadow-xs sm:mt-5 sm:gap-2">
+        <div className="mx-auto mt-2.5 grid max-w-lg grid-cols-2 gap-1.5 rounded-2xl border-2 border-slate-200 bg-white p-1 shadow-xs sm:mt-5 sm:gap-2 sm:p-1.5">
           <button
             type="button"
             onClick={() => {
               playTapSound(settings.soundEnabled)
               onChangeGameMode('quiz')
             }}
-            className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center font-display text-xs font-bold leading-tight transition-all sm:flex-row sm:gap-2 sm:px-3 sm:text-sm ${
+            className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-center font-display text-xs font-bold leading-tight transition-all sm:min-h-[48px] sm:gap-2 sm:px-3 sm:text-sm ${
               gameMode === 'quiz'
                 ? 'bg-blue-600 text-white shadow-[0_3px_0_0_#1d4ed8]'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
             <HelpCircle className="h-4 w-4 shrink-0" />
-            <span>Hiểu Nhau Đến Đâu?</span>
+            <span className="truncate">Hiểu Nhau?</span>
           </button>
 
           <button
@@ -240,33 +243,35 @@ export function SetupScreen({
               playTapSound(settings.soundEnabled)
               onChangeGameMode('spy')
             }}
-            className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center font-display text-xs font-bold leading-tight transition-all sm:flex-row sm:gap-2 sm:px-3 sm:text-sm ${
+            className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-center font-display text-xs font-bold leading-tight transition-all sm:min-h-[48px] sm:gap-2 sm:px-3 sm:text-sm ${
               gameMode === 'spy'
                 ? 'bg-rose-600 text-white shadow-[0_3px_0_0_#be123c]'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
             <ShieldAlert className="h-4 w-4 shrink-0" />
-            <span>Ai Là Gián Điệp?</span>
+            <span className="truncate">Gián Điệp?</span>
           </button>
         </div>
       </header>
 
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
+      <div className="grid gap-3.5 sm:gap-6 lg:grid-cols-12">
         {/* Left column: Players + Custom Questions */}
-        <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-7">
+        <div className="flex flex-col gap-3.5 sm:gap-6 lg:col-span-7">
           {/* Players Card */}
-          <section className="block-card p-4 sm:p-6">
-            <div className="mb-4 flex items-center justify-between">
+          <section className="block-card p-3.5 sm:p-6">
+            <div className="mb-3 flex items-center justify-between sm:mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-                  <Users className="h-5 w-5" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white sm:h-10 sm:w-10">
+                  <Users className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-xl font-bold text-slate-900">
+                  <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
                     Thành viên nhóm ({players.length}/12)
                   </h2>
-                  <p className="text-xs text-slate-500">Bấm vào avatar để đổi màu & biểu tượng</p>
+                  <p className="text-[11px] text-slate-500 sm:text-xs">
+                    Bấm vào avatar để đổi màu & biểu tượng
+                  </p>
                 </div>
               </div>
             </div>
@@ -319,13 +324,13 @@ export function SetupScreen({
                 </p>
               </div>
             ) : (
-              <ul className="grid gap-2 sm:grid-cols-2 sm:gap-2.5 lg:max-h-[380px] lg:overflow-y-auto lg:pr-1">
+              <ul className="grid max-h-[220px] grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:max-h-[340px] sm:gap-2.5 lg:max-h-[380px] lg:pr-1">
                 {players.map((player, index) => (
                   <li
                     key={player.id}
-                    className="animate-pop-in flex items-center justify-between gap-2 rounded-xl border-2 border-slate-200 bg-slate-50/80 p-2.5 transition-colors hover:border-blue-300 hover:bg-white"
+                    className="animate-pop-in flex items-center justify-between gap-1.5 rounded-xl border-2 border-slate-200 bg-slate-50/80 p-2 transition-colors hover:border-blue-300 hover:bg-white sm:gap-2 sm:p-2.5"
                   >
-                    <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                       <button
                         type="button"
                         onClick={() => handleCycleAvatar(player.id)}
@@ -341,17 +346,21 @@ export function SetupScreen({
                         />
                       </button>
                       <div className="min-w-0">
-                        <p className="truncate font-bold text-slate-900">{player.name}</p>
-                        <p className="text-xs font-medium text-slate-500">Người #{index + 1}</p>
+                        <p className="truncate text-xs font-bold text-slate-900 sm:text-sm">
+                          {player.name}
+                        </p>
+                        <p className="text-[10px] font-medium text-slate-500 sm:text-xs">
+                          #{index + 1}
+                        </p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRemovePlayer(player.id)}
                       aria-label={`Xóa ${player.name}`}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 sm:h-9 sm:w-9"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </button>
                   </li>
                 ))}
@@ -525,23 +534,46 @@ export function SetupScreen({
           )}
         </div>
 
-        {/* Right column: Game Settings */}
+        {/* Right column: Game Settings (collapsible summary on mobile so Setup fits 1 phone screen) */}
         {gameMode === 'spy' ? (
-          <section className="block-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-5">
+          <section className="block-card flex flex-col justify-between overflow-hidden lg:col-span-5 lg:p-6">
             <div>
-              <div className="mb-4 flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-600 text-white">
-                  <ShieldAlert className="h-5 w-5" />
+              <button
+                type="button"
+                onClick={() => {
+                  playTapSound(settings.soundEnabled)
+                  setShowMobileSettings((v) => !v)
+                }}
+                className="flex w-full items-center justify-between gap-2.5 p-3.5 text-left lg:pointer-events-none lg:mb-4 lg:p-0"
+              >
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white sm:h-10 sm:w-10">
+                    <ShieldAlert className="h-4 w-4 sm:h-5 sm:w-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-display text-base font-bold text-slate-900 sm:text-xl">
+                      Cài đặt Gián Điệp
+                    </h2>
+                    <p className="text-[11px] text-slate-500 sm:text-xs">
+                      {effectiveSpyCount} Gián Điệp • {settings.soundEnabled ? 'Có âm thanh' : 'Tắt tiếng'}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="font-display text-xl font-bold text-slate-900">
-                    Cài đặt Gián Điệp
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Dùng chính tên các thành viên bạn đã nhập
-                  </p>
-                </div>
-              </div>
+                <span className="flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-600 lg:hidden">
+                  <span>{showMobileSettings ? 'Thu gọn' : 'Chỉnh'}</span>
+                  {showMobileSettings ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  )}
+                </span>
+              </button>
+
+              <div
+                className={`${
+                  showMobileSettings ? 'block' : 'hidden'
+                } border-t-2 border-slate-100 p-3.5 sm:p-5 lg:block lg:border-t-0 lg:p-0`}
+              >
 
               {/* Spy Count Picker */}
               <div className="mb-5">
@@ -624,6 +656,7 @@ export function SetupScreen({
                 )}
                 <span>Hiệu ứng âm thanh: {settings.soundEnabled ? 'Bật' : 'Tắt'}</span>
               </button>
+              </div>
             </div>
 
             <div className="mt-6 hidden border-t-2 border-slate-100 pt-5 lg:block">
@@ -647,17 +680,45 @@ export function SetupScreen({
             </div>
           </section>
         ) : (
-        <section className="block-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-5">
+        <section className="block-card flex flex-col justify-between overflow-hidden lg:col-span-5 lg:p-6">
           <div>
-            <div className="mb-4 flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-white">
-                <SlidersHorizontal className="h-5 w-5" />
+            <button
+              type="button"
+              onClick={() => {
+                playTapSound(settings.soundEnabled)
+                setShowMobileSettings((v) => !v)
+              }}
+              className="flex w-full items-center justify-between gap-2.5 p-3.5 text-left lg:pointer-events-none lg:mb-4 lg:p-0"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white sm:h-10 sm:w-10">
+                  <SlidersHorizontal className="h-4 w-4 sm:h-5 sm:w-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-base font-bold text-slate-900 sm:text-xl">
+                    Tùy chỉnh ván chơi
+                  </h2>
+                  <p className="text-[11px] text-slate-500 sm:text-xs">
+                    {DIFFICULTY_META[settings.difficulty].label} • {settings.questionsPerPlayer} câu
+                    • {settings.categories.length} chủ đề
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="font-display text-xl font-bold text-slate-900">Tùy chỉnh ván chơi</h2>
-                <p className="text-xs text-slate-500">Chọn độ khó, chủ đề & số gợi ý</p>
-              </div>
-            </div>
+              <span className="flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-600 lg:hidden">
+                <span>{showMobileSettings ? 'Thu gọn' : 'Chỉnh'}</span>
+                {showMobileSettings ? (
+                  <ChevronUp className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                )}
+              </span>
+            </button>
+
+            <div
+              className={`${
+                showMobileSettings ? 'block' : 'hidden'
+              } border-t-2 border-slate-100 p-3.5 sm:p-5 lg:block lg:border-t-0 lg:p-0`}
+            >
 
             {/* Difficulty Mode */}
             <div className="mb-5">
@@ -819,6 +880,7 @@ export function SetupScreen({
                 )}
                 <span className="truncate">Âm thanh</span>
               </button>
+            </div>
             </div>
           </div>
 
