@@ -324,7 +324,7 @@ export function SetupScreen({
                 </p>
               </div>
             ) : (
-              <ul className="grid max-h-[220px] grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:max-h-[340px] sm:gap-2.5 lg:max-h-[380px] lg:pr-1">
+              <ul className="grid max-h-[30dvh] grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:max-h-[38dvh] sm:gap-2.5 lg:max-h-[42dvh] lg:pr-1">
                 {players.map((player, index) => (
                   <li
                     key={player.id}
